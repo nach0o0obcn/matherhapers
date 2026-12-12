@@ -154,3 +154,4 @@ Personajes de papel recortado con la cabeza de foto grande, como en las series d
 - **Gestos** (`faceExpression`): al hablar baja la mandíbula y en los golpes de voz salta a la foto de risa; al pegar grita con la foto de boca abierta; al bloquear se aparta (otro ángulo o ojos cerrados); quieto respira y a veces mira a otro lado o se ríe; al ganar alterna sus fotos. Cada cambio de foto da un pequeño salto, como un recortable.
 - **Unida al cuerpo:** cuello corto del color de su piel con la sombra de la barbilla, borde oscuro de recortable, sombra, volumen y luz de contorno del escenario.
 - **Golpeado y K.O.** se tiñen en el momento (rojo / gris) en vez de ser archivos aparte.
+- **v0.9.1:** las caras de David, Laio y Elías (fotos muy pequeñas) se rehacen ampliando por pasos (x2 con limpieza de ruido y enfoque) y con color corregido: a David se le quita el reflejo azul del cielo en el pelo, sin tocar los ojos ni la cara.

@@ -5,7 +5,7 @@
 
 const GAME = {
   name: 'MATHERHAPERS',
-  version: '0.9.0',
+  version: '0.9.1',
   W: 480,            // coordenadas lógicas del mundo
   H: 270,
   VH: 270,           // alto visible (en móviles alargados se recorta cielo para llenar la pantalla)
@@ -207,16 +207,16 @@ const FACE_RIG = {
   victor_laugh:{ eyes: [[0.44, 0.46], [0.608, 0.46]], mouth: [0.547, 0.642], mw: 0.168, chin: [0.538, 0.767], top: 0, skin: '#a16661' },
   marc:        { eyes: [[0.383, 0.46], [0.563, 0.46]], mouth: [0.465, 0.66], mw: 0.187, chin: [0.476, 0.83], top: 0.086, skin: '#ce8f85' },
   marc_laugh:  { eyes: [[0.315, 0.46], [0.578, 0.46]], mouth: [0.456, 0.634], mw: 0.209, chin: [0.426, 0.825], top: 0.137, skin: '#cc8d78', shades: 1 },
-  laio:        { eyes: [[0.335, 0.46], [0.501, 0.46]], mouth: [0.381, 0.674], mw: 0.147, chin: [0.356, 0.786], top: 0.066, skin: '#c59893' },
-  laio_laugh:  { eyes: [[0.39, 0.46], [0.554, 0.46]], mouth: [0.484, 0.676], mw: 0.158, chin: [0.536, 0.809], top: 0.172, skin: '#ad828f' },
-  laio_alt:    { eyes: [[0.376, 0.46], [0.523, 0.46]], mouth: [0.414, 0.693], mw: 0.144, chin: [0.41, 0.828], top: 0.145, skin: '#c6948e' },
-  david:       { eyes: [[0.384, 0.46], [0.58, 0.46]], mouth: [0.468, 0.644], mw: 0.166, chin: [0.473, 0.754], top: 0.121, skin: '#b29493' },
-  david_laugh: { eyes: [[0.386, 0.46], [0.586, 0.46]], mouth: [0.495, 0.64], mw: 0.2, chin: [0.501, 0.755], top: 0.051, skin: '#b39493' },
-  david_alt:   { eyes: [[0.365, 0.46], [0.57, 0.46]], mouth: [0.469, 0.635], mw: 0.204, chin: [0.462, 0.73], top: 0.055, skin: '#b29392' },
+  laio:        { eyes: [[0.335, 0.46], [0.501, 0.46]], mouth: [0.381, 0.674], mw: 0.147, chin: [0.356, 0.786], top: 0.066, skin: '#c7988c' },
+  laio_laugh:  { eyes: [[0.39, 0.46], [0.554, 0.46]], mouth: [0.484, 0.676], mw: 0.158, chin: [0.536, 0.809], top: 0.172, skin: '#b78a8a' },
+  laio_alt:    { eyes: [[0.376, 0.46], [0.523, 0.46]], mouth: [0.414, 0.693], mw: 0.144, chin: [0.41, 0.828], top: 0.145, skin: '#c7968a' },
+  david:       { eyes: [[0.384, 0.46], [0.58, 0.46]], mouth: [0.468, 0.644], mw: 0.166, chin: [0.473, 0.754], top: 0.121, skin: '#c09581' },
+  david_laugh: { eyes: [[0.386, 0.46], [0.586, 0.46]], mouth: [0.495, 0.64], mw: 0.2, chin: [0.501, 0.755], top: 0.051, skin: '#bf9483' },
+  david_alt:   { eyes: [[0.365, 0.46], [0.57, 0.46]], mouth: [0.469, 0.635], mw: 0.204, chin: [0.462, 0.73], top: 0.055, skin: '#bf9382' },
   eduardo:     { eyes: [[0.422, 0.46], [0.616, 0.46]], mouth: [0.53, 0.646], mw: 0.151, chin: [0.542, 0.861], top: 0.133, skin: '#b28e8a', glasses: 1 },
   eduardo2:    { eyes: [[0.396, 0.46], [0.594, 0.46]], mouth: [0.451, 0.642], mw: 0.16, chin: [0.48, 0.813], top: 0.188, skin: '#876a7b', glasses: 1 },
-  elias:       { eyes: [[0.338, 0.46], [0.519, 0.46]], mouth: [0.42, 0.659], mw: 0.163, chin: [0.429, 0.786], top: 0.113, skin: '#a37373', shades: 1 },
-  elias_alt:   { eyes: [[0.306, 0.46], [0.454, 0.46]], mouth: [0.347, 0.634], mw: 0.121, chin: [0.37, 0.78], top: 0.145, skin: '#a37372', shades: 1 },
+  elias:       { eyes: [[0.338, 0.46], [0.519, 0.46]], mouth: [0.42, 0.659], mw: 0.163, chin: [0.429, 0.786], top: 0.113, skin: '#a67671', shades: 1 },
+  elias_alt:   { eyes: [[0.306, 0.46], [0.454, 0.46]], mouth: [0.347, 0.634], mw: 0.121, chin: [0.37, 0.78], top: 0.145, skin: '#a67671', shades: 1 },
   oscar:       { eyes: [[0.303, 0.46], [0.512, 0.46]], mouth: [0.414, 0.631], mw: 0.191, chin: [0.381, 0.786], top: 0.074, skin: '#c76e51' },
   oscar_laugh: { eyes: [[0.34, 0.46], [0.534, 0.46]], mouth: [0.44, 0.646], mw: 0.157, chin: [0.429, 0.774], top: 0.172, skin: '#c98585' },
   lacoma:      { eyes: [[0.403, 0.46], [0.6, 0.46]], mouth: [0.479, 0.642], mw: 0.175, chin: [0.486, 0.774], top: 0.168, skin: '#ce8966' },
