@@ -92,12 +92,65 @@ function getPose(f, clock) {
 // ---------- Caras (fotos recortadas + variantes) ----------
 // <cara>.png normal · <cara>_hit.png golpeado (rojo) · <cara>_ko.png K.O. (gris)
 const FACES = {};
+// Sólo se estilizan los retratos ya incluidos con el juego. Los originales no se modifican.
+const ARCADE_FACES = Object.create(null);
+const FaceArt = {
+  arcade: (() => { try { return localStorage.getItem('mh_face_art') !== 'photo'; } catch { return true; } })(),
+  toggle() {
+    this.arcade = !this.arcade;
+    try { localStorage.setItem('mh_face_art', this.arcade ? 'arcade' : 'photo'); } catch { /* sin almacenamiento */ }
+  },
+  get(id) { return (this.arcade && ARCADE_FACES[id]) || FACES[id]; }
+};
+
+function makeArcadeFace(img) {
+  // Cuadrícula fija para que las facciones se lean tanto en una miniatura como ampliadas.
+  const n = 54, c = document.createElement('canvas');
+  c.width = c.height = n;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(img, 0, 0, n, n);
+  const frame = g.getImageData(0, 0, n, n);
+  const raw = new Uint8ClampedArray(frame.data), out = frame.data;
+  const has = (x, y) => x >= 0 && x < n && y >= 0 && y < n && raw[(y * n + x) * 4 + 3] >= 100;
+  const luma = (i) => .2126 * raw[i] + .7152 * raw[i + 1] + .0722 * raw[i + 2];
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const i = (y * n + x) * 4;
+    if (!has(x, y)) {
+      // Sombra de silueta pixelada, sin alterar el recorte de los rasgos.
+      if (has(x + 1, y) || has(x - 1, y) || has(x, y - 1) || has(x, y + 1)) {
+        out[i] = 28; out[i + 1] = 22; out[i + 2] = 49; out[i + 3] = 255;
+      } else out[i + 3] = 0;
+      continue;
+    }
+    const l = luma(i);
+    const clean = clamp((l - 128) * 1.10 + 134, 12, 249);
+    const base = Math.round(clean / 19) * 19;
+    const edge = has(x + 1, y) && has(x, y + 1)
+      ? Math.max(luma(i + 4) - l, luma(i + n * 4) - l)
+      : 0;
+    for (let ch = 0; ch < 3; ch++) {
+      const hue = (raw[i + ch] - l) * .93;
+      const accent = ch === 0 ? (l > 100 ? 6 : 1) : ch === 2 ? (l < 104 ? 8 : -4) : 0;
+      out[i + ch] = clamp(Math.round((base + hue + accent - (edge > 36 ? 13 : 0)) / 9) * 9, 0, 255);
+    }
+    out[i + 3] = 255;
+  }
+  g.putImageData(frame, 0, 0);
+  return c;
+}
+
 function preloadFaces() {
   const ids = new Set();
   CHARACTERS.forEach(c => { ids.add(c.face); ids.add(c.face + '_hit'); ids.add(c.face + '_ko'); if (c.faceWin) ids.add(c.faceWin); });
   return Promise.all([...ids].map(id => new Promise(res => {
     const img = new Image();
-    img.onload = () => { FACES[id] = img; res(); };
+    img.onload = () => {
+      FACES[id] = img;
+      try { ARCADE_FACES[id] = makeArcadeFace(img); } catch { /* file:// puede impedir leer el lienzo */ }
+      res();
+    };
     img.onerror = () => res();
     img.src = `img/caras/${id}.png?v=${GAME.version}`;
   })));
@@ -156,8 +209,9 @@ function faceExpression(f, clock, portrait) {
 // color de piel de la foto (para los párpados)
 const SKIN = {};
 function faceSkin(id, img, rig) {
-  if (id in SKIN) return SKIN[id];
-  SKIN[id] = null;
+  const key = (img === FACES[id] ? 'photo:' : 'arcade:') + id;
+  if (key in SKIN) return SKIN[key];
+  SKIN[key] = null;
   try {
     const c = document.createElement('canvas'); c.width = c.height = 64;
     const g = c.getContext('2d'); g.drawImage(img, 0, 0, 64, 64);
@@ -166,20 +220,22 @@ function faceSkin(id, img, rig) {
       const px = g.getImageData(Math.round(ev[0] * 64) - 2, Math.round((ev[1] + 0.1) * 64) - 1, 4, 3).data;
       for (let i = 0; i < px.length; i += 4) { if (px[i + 3] < 200) continue; r += px[i]; gg += px[i + 1]; b += px[i + 2]; n++; }
     }
-    if (n) SKIN[id] = `rgb(${(r / n) | 0},${(gg / n) | 0},${(b / n) | 0})`;
+    if (n) SKIN[key] = `rgb(${(r / n) | 0},${(gg / n) | 0},${(b / n) | 0})`;
   } catch (err) { /* file:// no deja leer píxeles */ }
-  return SKIN[id];
+  return SKIN[key];
 }
 
 // Dibuja la cabeza de foto centrada en (0,0) con tamaño fs
 function drawPhotoHead(ctx, id, fs, e, fallbackSkin) {
-  const img = FACES[id];
+  const img = FaceArt.get(id);
   if (!img) return false;
+  ctx.save();
+  ctx.imageSmoothingEnabled = img === FACES[id];
   const rig = rigFor(id);
   const P = (u, v) => [(u - 0.5) * fs, (v - 0.5) * fs];
   const [mx, my] = P(rig.mouth[0], rig.mouth[1]);
   const mw = rig.mw * fs;
-  const gap = rig.noJaw ? 0 : e.open * fs * 0.17;
+  const gap = rig.noJaw ? 0 : e.open * fs * (img === FACES[id] ? .17 : .105);
   // sombra de recortable de papel
   ctx.fillStyle = 'rgba(0,0,0,0.3)';
   ctx.beginPath(); ctx.ellipse(1, 1.4, fs * 0.47, fs * 0.49, 0, 0, Math.PI * 2); ctx.fill();
@@ -226,6 +282,7 @@ function drawPhotoHead(ctx, id, fs, e, fallbackSkin) {
       }
     }
   }
+  ctx.restore();
   return true;
 }
 

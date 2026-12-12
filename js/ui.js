@@ -28,6 +28,13 @@ const UI = {
     $('m-play').onclick = () => { Sfx.confirm(); this.openSelect(); };
     $('m-diff').onclick = () => { this.difficulty = (this.difficulty + 1) % DIFFICULTIES.length; localStorage.setItem('mh_diff', this.difficulty); this.refreshLabels(); Sfx.select(); };
     $('m-controls').onclick = () => { Sfx.select(); this.show('controls'); };
+    const faceButton = $('m-faces');
+    const syncFaces = () => {
+      faceButton.textContent = FaceArt.arcade ? 'Caras: arcade' : 'Caras: foto';
+      faceButton.setAttribute('aria-pressed', String(FaceArt.arcade));
+    };
+    faceButton.onclick = () => { FaceArt.toggle(); syncFaces(); this.buildGrid(); Sfx.select(); };
+    syncFaces();
     $('m-mode').onclick = () => { Sfx.select(); this.show('mode'); };
     $('c-back').onclick = () => { Sfx.back(); this.show('title'); };
 
@@ -96,7 +103,14 @@ const UI = {
     CHARACTERS.forEach((c, i) => {
       const t = document.createElement('div');
       t.className = 'tile'; t.dataset.i = i;
-      const cv = document.createElement('img'); cv.src = `img/caras/${c.face}.png?v=${GAME.version}`; cv.alt = c.name; cv.draggable = false;
+      const face = FaceArt.get(c.face);
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = FaceArt.arcade && ARCADE_FACES[c.face] ? 54 : 120;
+      cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', c.name);
+      const portrait = cv.getContext('2d');
+      portrait.imageSmoothingEnabled = !FaceArt.arcade;
+      if (face) portrait.drawImage(face, 0, 0, cv.width, cv.height);
+      if (!FaceArt.arcade) cv.className = 'face-photo';
       const n = document.createElement('div'); n.className = 'tname'; n.textContent = c.name;
       t.append(cv, n);
       t.onclick = () => {

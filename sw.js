@@ -1,17 +1,18 @@
 /* Offline shell scoped to this copy of Matherhapers on GitHub Pages. */
-const VERSION = '0.7.0';
+const VERSION = '0.7.1';
 const ROOT = new URL('./', self.registration.scope);
 const PREFIX = 'matherhapers:' + ROOT.pathname + ':';
 const CACHE = PREFIX + VERSION;
 const entry = new URL('index.html', ROOT).href;
 const scripts = ['css/style.css', ...['config','input','audio','render','fighter','ai','supers','stages','game','ui','app-shell'].map(n => 'js/' + n + '.js')];
 const manifest = 'manifest.webmanifest';
+const portraits = ['nacho','javi','alex','victor','marc','laio','david','eduardo','elias','oscar','lacoma','nacho2','eduardo2']
+  .flatMap(n => ['', '_hit', '_ko'].map(s => 'img/caras/' + n + s + '.png'));
 const relative = [
   'index.html', ...scripts, manifest,
   ...[...scripts, manifest].map(p => p + '?v=' + VERSION),
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
-  ...['nacho','javi','alex','victor','marc','laio','david','eduardo','elias','oscar','lacoma','nacho2','eduardo2']
-    .flatMap(n => ['', '_hit', '_ko'].map(s => 'img/caras/' + n + s + '.png')),
+  ...portraits.map(p => p + '?v=' + VERSION),
 ];
 const files = relative.map(p => new URL(p, ROOT).href);
 const whitelist = new Set(files);

@@ -36,3 +36,7 @@ Todo está en `js/config.js` → `CHARACTERS`. Ver `DISEÑO.md` para las reglas 
 - **Compartir juego** abre la hoja de compartir o copia el enlace sin parámetros.
 - El Callejón estrena un fondo original de estilo arcade, con una Barcelona de noche, y los luchadores mantienen todas sus caras, movimientos y controles.
 - La primera apertura necesita conexión; espera a que se descargue el juego antes de usarlo offline. Al actualizar, cierra las pestañas y ventanas antiguas del juego y vuelve a abrirlo con conexión.
+
+## Retratos arcade (0.7.1)
+
+Los retratos del juego se dibujan en una cuadrícula de 54 × 54 en el navegador; se mantienen los originales, el parpadeo y las variantes de golpe y K.O. El botón **Caras: arcade / foto** permite comparar los dos estilos sin reemplazar archivos. Usa el juego servido por HTTP o HTTPS: algunos navegadores, al abrir index.html con doble clic, bloquean la lectura de píxeles y el juego conserva las caras originales.

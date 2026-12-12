@@ -515,13 +515,18 @@ const Game = {
       drawBanner(ctx, c.text, Math.min(1, c.t / 40), '#ffffff', f.def.aura, c.text.length > 22 ? 20 : 26);
     } else {
       // presentación del ataque secreto: la cara cruza la pantalla
-      const img = FACES[f.def.face];
+      const img = FaceArt.get(f.def.face);
       const band = 70, y = GAME.VH / 2 - band / 2 - 10;
       ctx.fillStyle = f.def.aura; ctx.fillRect(0, y, GAME.W, band);
       ctx.fillStyle = '#000'; ctx.fillRect(0, y + 3, GAME.W, band - 6);
       const slide = k < 0.2 ? (1 - k / 0.2) : 0;
       const fx = (f.side === 0 ? 90 : GAME.W - 90) + (f.side === 0 ? -1 : 1) * slide * 200;
-      if (img) ctx.drawImage(img, fx - 34, y + 1, 68, 68);
+      if (img) {
+        ctx.save();
+        ctx.imageSmoothingEnabled = img === FACES[f.def.face];
+        ctx.drawImage(img, fx - 34, y + 1, 68, 68);
+        ctx.restore();
+      }
       outlinedText(ctx, c.text, f.side === 0 ? 150 : GAME.W - 150, y + band / 2, c.text.length > 14 ? 18 : 24, '#fff', f.def.aura, f.side === 0 ? 'left' : 'right', 4);
       ctx.save(); this.applyCamera(ctx);
       drawFighter(ctx, f, this.clock, { pose: POSE.windup });
