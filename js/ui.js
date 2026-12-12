@@ -156,7 +156,9 @@ const UI = {
       return;
     }
     const c = CHARACTERS[s.cursor];
-    drawPortrait(pv, applyOutfit(c, s.outfit), { flip: s.step === 'p2' });
+    this.pvDef = applyOutfit(c, s.outfit); this.pvFlip = s.step === 'p2'; this.pvT = 0;
+    drawPortrait(pv, this.pvDef, { flip: this.pvFlip });
+    this.animPreview();
     document.querySelectorAll('#pv-outfits button').forEach(b => { b.classList.toggle('on', +b.dataset.o === s.outfit); b.textContent = c.outfits[+b.dataset.o].name; });
     $('pv-name').textContent = c.name;
     $('pv-desc').textContent = c.desc;
@@ -192,6 +194,19 @@ const UI = {
     Sfx.back();
     if (this.sel.step === 'p2') { this.sel.step = 'p1'; this.sel.cursor = this.sel.p1; this.refreshSelect(); }
     else this.show('title');
+  },
+
+  // vista previa viva: parpadea y se presenta hablando
+  animPreview() {
+    if (this.pvAnim) return;
+    const loop = () => {
+      const pv = $('pv-canvas');
+      if (!pv || !$('scr-select').classList.contains('active') || !this.pvDef) { this.pvAnim = null; return; }
+      this.pvT++;
+      if (this.pvT % 2 === 0) drawPortrait(pv, this.pvDef, { flip: this.pvFlip, clock: this.pvT, talk: this.pvT < 70 });
+      this.pvAnim = requestAnimationFrame(loop);
+    };
+    this.pvAnim = requestAnimationFrame(loop);
   },
 
   def1() { return applyOutfit(CHARACTERS[this.sel.p1], this.sel.o1); },

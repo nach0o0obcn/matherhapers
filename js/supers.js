@@ -39,6 +39,8 @@ function drawCensored(ctx, x, y, w, h, clock, label = true) {
 }
 
 function speech(ctx, x, y, text) {
+  // quien habla mueve la boca
+  if (typeof Game !== 'undefined' && Game.p1) for (const f of [Game.p1, Game.p2]) if (Math.abs(f.x - x) < 1) f.talkFrame = Game.clock;
   ctx.font = 'bold 9px Arial, sans-serif';
   const w = ctx.measureText(text).width + 12;
   const bx = Math.max(4, Math.min(GAME.W - w - 4, x - w / 2));
@@ -93,7 +95,7 @@ const SUPERS = {
         }
       },
       draw(ctx, clock, t) {
-        const hy = f.y - 92 * f.def.build.h;
+        const hy = f.y - 106 * f.def.build.h;
         if (t < 100) speech(ctx, f.x, hy, '¿Quieres conocer a Javito?');
         else if (t < 190) speech(ctx, f.x, hy, 'Este soy yo, Javi...');
         else if (t < 262) {
@@ -153,7 +155,7 @@ const SUPERS = {
         f.superPose = t < 18 ? 'windup' : 'special';
         if (t === 18) { Sfx.special(); game.fx.push(makeBeaver(game, f, opp)); }
       },
-      draw(ctx, clock, t) { if (t < 18) speech(ctx, f.x, f.y - 92, '¡CASTOOOR!'); },
+      draw(ctx, clock, t) { if (t < 18) speech(ctx, f.x, f.y - 106, '¡CASTOOOR!'); },
     };
   },
 
@@ -217,7 +219,7 @@ const SUPERS = {
         if (t === 5) Sfx.special();
         if (t >= 10 && t < 60 && t % 6 === 0) game.fx.push(makeBottle(game, f, opp, opp.x + rand(-34, 34), -10 - rand(0, 30)));
       },
-      draw(ctx, clock, t) { if (t < 40) speech(ctx, f.x, f.y - 98, '¡Invito yo!'); },
+      draw(ctx, clock, t) { if (t < 40) speech(ctx, f.x, f.y - 106, '¡Invito yo!'); },
     };
   },
 
@@ -235,7 +237,7 @@ const SUPERS = {
           const cx = f.x + f.facing * 9, cy = f.y - 74 * f.def.build.h;
           ctx.fillStyle = '#fff'; ctx.fillRect(f.facing === 1 ? cx : cx - 7, cy, 7, 1.6);
           ctx.fillStyle = t % 10 < 5 ? '#ff5a00' : '#ffb000'; ctx.fillRect(f.facing === 1 ? cx + 7 : cx - 8, cy, 1.5, 1.6);
-          if (t > 10) speech(ctx, f.x, f.y - 98, '*fuuuuu*');
+          if (t > 10) speech(ctx, f.x, f.y - 106, '*fuuuuu*');
         }
       },
     };
@@ -309,12 +311,12 @@ SUPERS.sonrisa = function (game, f, opp) {
         ctx.beginPath();
         for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? s * 0.25 : s; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
         ctx.fill(); ctx.restore();
-        if (t > 8) speech(ctx, f.x, f.y - 100, '😁 *TING*');
+        if (t > 8) speech(ctx, f.x, f.y - 106, '😁 *TING*');
       } else if (t < 80) {
         // rayos de luz y rival mareado
         ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = '#fff6a0';
         ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(opp.x, opp.y - 90); ctx.lineTo(opp.x, opp.y); ctx.fill(); ctx.restore();
-        drawDizzy(ctx, opp.x, opp.y - 92 * opp.def.build.h, clock);
+        drawDizzy(ctx, opp.x, opp.y - 100 * opp.def.build.h, clock);
       }
     },
   };

@@ -105,3 +105,21 @@ Inspirado en los juegos de lucha arcade de los 2000, sin usar material de ningú
 - **Contraataque:** pegar al rival mientras arranca su ataque hace un 25 % más de daño.
 - **Interfaz:** barras de vida con marco metálico, inclinadas y con daño residual en rojo; placa con el nombre; medidor de RACHA de 4 casillas (arcoíris y temporizador cuando estás transformado); reloj metálico; contador de golpes grande.
 - **Escenarios:** público en los laterales que anima con los golpes fuertes y el K.O., transeúntes por el fondo (alguno mirando el móvil) y pájaros en los parques.
+
+## 11. Fase 5 (v0.5): estilo recortable con caras reales
+Personajes de papel recortado con la cabeza de foto grande, como en las series de animación con recortables. Estilo propio, sin personajes de ninguna serie.
+- **Caras recortadas de nuevo** a 192 px (antes 128), con niveles automáticos suaves, un poco de enfoque y borde difuminado. Siguen saliendo de `jugadores/`, que no se publica.
+- **Rig de cara** (`FACE_RIG` en config.js): posición de ojos y boca de cada foto.
+  - **Boca:** al hablar o gritar, la mandíbula (un trozo de la propia foto) baja a saltos y deja ver el hueco con dientes y lengua.
+  - **Ojos:** parpadean cada pocos segundos. Al recibir un golpe o al transformarse se agrandan; al bloquear se cierran.
+  - Si la foto lleva gafas de sol (Nacho, Elías), no parpadea.
+  - Las cejas, los ojos en X y las gafas de El Mira se colocan sobre los ojos reales de cada foto.
+- **Cuerpos de papel:** relleno plano con borde oscuro, torso de campana, manoplas con pulgar, zapatos ovalados, cabeza grande sin cuello y sombra de recorte. Se mantienen las dos ropas (traje con solapas y botones, camiseta a rayas, chándal con cremallera y franjas, sudadera con bolsillo y capucha, camiseta).
+- **Animación a saltos** al andar y en reposo, al estilo de los recortables. Los golpes siguen siendo fluidos para que se lean bien.
+- **Hablan:**
+  - Al empezar la ronda el jugador suelta una frase y la CPU le contesta.
+  - El ganador presume.
+  - Con los golpes fuertes a veces se quejan ("¡Ay!").
+  - En la transformación y en el ataque secreto gritan.
+  - La boca se mueve con cualquier bocadillo, también los de los ataques secretos.
+- **Menú:** la vista previa del luchador parpadea y mueve la boca al seleccionarlo.

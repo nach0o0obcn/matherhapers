@@ -48,7 +48,11 @@ class Fighter {
     this.superPose = null; this.lying = false;
     this.parryWin = 0; this.parryCd = 0; this.parryType = 'high'; this.prevFwd = false; this.prevDown = false;
     this.squash = 0; this.trail = []; this.counter = false;
+    this.talk = 0; this.speech = null; this.talkFrame = -99;
   }
+
+  // hablar: la boca se mueve mientras dura (sin texto = grito)
+  say(text, dur = 80) { this.speech = text; this.talk = dur; }
 
   get air() { return this.y < GAME.GROUND - 0.01; }
   get bw() { return 24 * this.def.build.w; }

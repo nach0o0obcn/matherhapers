@@ -86,6 +86,7 @@ const Game = {
 
   // ---------- Transformación (4 golpes seguidos sin recibir daño) ----------
   startTransform(f) {
+    f.say(null, 60);
     f.powered = true; f.powerTimer = GAME.POWER_TIME; f.meter = GAME.METER_MAX;
     const d = f.def;
     let text;
@@ -100,7 +101,7 @@ const Game = {
   startSuper(f) {
     const make = SUPERS[f.def.super];
     if (!make) return;
-    f.state = 'super'; f.t = 0; f.vx = 0; f.invuln = 9999;
+    f.state = 'super'; f.t = 0; f.vx = 0; f.invuln = 9999; f.say(null, 50);
     f.attackSerial++;
     this.cine = {
       type: 'superIntro', f, t: 0, dur: 55, text: f.def.superName,
@@ -143,6 +144,7 @@ const Game = {
       Sfx.hit(a.strong || dmg >= 10);
       this.spark(x, y, a.isSuper ? 'super' : a.strong ? 'heavy' : 'light', dir);
       this.burst(x, y, a.strong ? '#ffb000' : '#fff2a0', a.strong ? 8 : 4, false);
+      if (a.strong && !a.isSuper && def.hp > 0 && !def.talk && Math.random() < 0.3) def.say(pickLine('hurt', this.clock), 35);
       if (def.counter && !a.isSuper) { this.popup('¡CONTRA!', def.x, def.y - 100, '#ff5a3d'); def.counter = false; }
       if (def.state === 'down' || def.state === 'ko') this.dust(def.x, 6);
       this.shake = Math.max(this.shake, a.strong ? 6 : 3);
@@ -165,7 +167,7 @@ const Game = {
     if (this.shake > 0) this.shake--;
     if (this.hype > 0) this.hype--;
     if (this.flash > 0) this.flash--;
-    for (const f of [this.p1, this.p2]) if (f.split > 0) f.split--;
+    for (const f of [this.p1, this.p2]) { if (f.split > 0) f.split--; if (f.talk > 0 && --f.talk === 0) f.speech = null; }
 
     // pausa cinemática (transformación / presentación del súper)
     if (this.cine) {
@@ -181,6 +183,12 @@ const Game = {
     }
 
     this.phaseT++;
+    // charla al empezar la ronda
+    if (this.phase === 'fight') {
+      const sd = this.round * 7 + this.p1.def.id.length * 3 + this.p2.def.id.length;
+      if (this.phaseT === 2) this.p1.say(pickLine('intro', sd), 85);
+      if (this.phaseT === 92) this.p2.say(pickLine('reply', sd + 5), 75);
+    }
     readHumanInput(this.in1);
     this.brain.think(this.p2, this.p1, this, this.in2);
     this.in1.tick(); this.in2.tick();
@@ -312,7 +320,7 @@ const Game = {
       case 'ko':
         if (this.phaseT === 90) {
           if (this.sup) this.endSuper();
-          for (const f of [A, B]) if (f === this.roundWinner && f.hp > 0 && !f.air) { f.state = 'win'; f.t = 0; f.vx = 0; }
+          for (const f of [A, B]) if (f === this.roundWinner && f.hp > 0 && !f.air) { f.state = 'win'; f.t = 0; f.vx = 0; f.say(pickLine('win', this.clock), 110); }
         }
         if (this.phaseT >= 200) {
           const need = GAME.ROUNDS_TO_WIN;
@@ -441,6 +449,20 @@ const Game = {
         drawBanner(ctx, txt, Math.min(1, (t - 110) / 60), '#fff27a', '#ff7a00', 30);
       }
     }
+    // bocadillos encima de todo (con la cámara aplicada a mano)
+    for (const f of [this.p1, this.p2]) {
+      if (!(f.talk > 0 && f.speech) || f.hidden) continue;
+      const [x, y] = this.toScreen(f.x, f.y - 104 * f.def.build.h);
+      speech(ctx, x, Math.max(20, y), f.speech);
+    }
+  },
+
+  toScreen(x, y) {
+    const c = this.cam, z = c.z;
+    if (z < 1.001) return [x, y];
+    const hw = GAME.W / (2 * z), hh = GAME.H / (2 * z);
+    const cx = Math.max(hw, Math.min(GAME.W - hw, c.x)), cy = Math.max(hh, Math.min(GAME.H - hh, c.y));
+    return [(x - cx) * z + GAME.W / 2, (y - cy) * z + GAME.H / 2];
   },
 
   drawCine(ctx) {

@@ -5,7 +5,7 @@
 
 const GAME = {
   name: 'MATHERHAPERS',
-  version: '0.4.0',
+  version: '0.5.0',
   W: 480,            // coordenadas lógicas del mundo
   H: 270,
   RES: 2,            // el canvas real es W*RES x H*RES (para que se vean las caras)
@@ -174,3 +174,35 @@ const STAGES = [
   { id: 'espanyol', name: 'EL CAMPO',            place: 'Estadio perico' },
 ];
 while (STAGES.length < 20) STAGES.push({ id: 'tbd' + STAGES.length, name: '???', place: 'Próximamente', tbd: true });
+
+// ---------- Rig de caras (estilo recortable: boca y ojos que se mueven) ----------
+// Posiciones en el recorte de la foto (0..1): ojos [x,y], boca [x,y], mw = ancho de la boca.
+// shades = lleva gafas de sol en la foto (no parpadea).
+const FACE_RIG = {
+  nacho:    { eyes: [[0.31, 0.43], [0.64, 0.43]], mouth: [0.47, 0.72], mw: 0.22, shades: true },
+  nacho2:   { eyes: [[0.36, 0.40], [0.58, 0.38]], mouth: [0.30, 0.71], mw: 0.16, noJaw: true },
+  javi:     { eyes: [[0.42, 0.50], [0.66, 0.50]], mouth: [0.56, 0.71], mw: 0.20 },
+  alex:     { eyes: [[0.30, 0.50], [0.57, 0.49]], mouth: [0.48, 0.76], mw: 0.20 },
+  victor:   { eyes: [[0.28, 0.49], [0.53, 0.48]], mouth: [0.41, 0.76], mw: 0.20 },
+  marc:     { eyes: [[0.31, 0.45], [0.59, 0.45]], mouth: [0.47, 0.72], mw: 0.24 },
+  lacoma:   { eyes: [[0.29, 0.38], [0.60, 0.40]], mouth: [0.46, 0.71], mw: 0.22 },
+  laio:     { eyes: [[0.30, 0.48], [0.54, 0.45]], mouth: [0.42, 0.70], mw: 0.18 },
+  david:    { eyes: [[0.28, 0.43], [0.54, 0.43]], mouth: [0.42, 0.68], mw: 0.20 },
+  eduardo:  { eyes: [[0.36, 0.41], [0.61, 0.42]], mouth: [0.49, 0.64], mw: 0.18, glasses: true },
+  eduardo2: { eyes: [[0.33, 0.36], [0.62, 0.36]], mouth: [0.43, 0.66], mw: 0.20, glasses: true },
+  elias:    { eyes: [[0.21, 0.54], [0.50, 0.54]], mouth: [0.41, 0.78], mw: 0.18, shades: true },
+  oscar:    { eyes: [[0.29, 0.50], [0.56, 0.47]], mouth: [0.44, 0.73], mw: 0.20 },
+};
+const FACE_RIG_DEFAULT = { eyes: [[0.36, 0.44], [0.62, 0.44]], mouth: [0.48, 0.72], mw: 0.2 };
+function rigFor(imgId) { return FACE_RIG[String(imgId).replace(/_(hit|ko)$/, '')] || FACE_RIG_DEFAULT; }
+
+// Frases (la boca se mueve mientras hablan)
+const LINES = {
+  intro: ['¡Vamos allá!', 'Hoy pagas tú las birras', '¿Preparado?', 'Te voy a dar una lección', 'Esto va a ser rápido', '¡Ven aquí!', 'No llores luego', '¿Tú otra vez?', 'Calienta, que sales'],
+  reply: ['Eso ya lo veremos', '¡Ja! Ni de broma', 'Habla menos y pelea', 'Te espero', 'Qué miedo me das...', 'Venga, va'],
+  win:   ['¡Demasiado fácil!', '¡La próxima invitas tú!', '¿Eso es todo?', '¡Toma ya!', 'Vuelve cuando entrenes', '¡Soy el mejor!'],
+  hurt:  ['¡Ay!', '¡Uf!', '¡Auch!', '¡Oye!'],
+  ko:    ['Nooo...', 'Me he resbalado...', 'Revancha...'],
+  transform: ['¡AAAAAAH!', '¡AHORA VERÁS!', '¡MODO BESTIA!'],
+};
+function pickLine(kind, seed) { const a = LINES[kind]; return a[Math.abs(Math.floor(seed)) % a.length]; }
