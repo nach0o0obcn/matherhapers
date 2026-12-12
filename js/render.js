@@ -183,7 +183,27 @@ function drawPhotoHead(ctx, id, fs, e, fallbackSkin) {
   // sombra de recortable de papel
   ctx.fillStyle = 'rgba(0,0,0,0.3)';
   ctx.beginPath(); ctx.ellipse(1, 1.4, fs * 0.47, fs * 0.49, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.drawImage(img, -fs / 2, -fs / 2, fs, fs);
+    ctx.drawImage(img, -fs / 2, -fs / 2, fs, fs);
+  if (e.lit) {
+    // volumen: luz arriba-izquierda y borde más oscuro, como un recorte con relieve
+    const fc = e.fc || 1;
+    ctx.save();
+    ctx.beginPath(); ctx.ellipse(0, 0, fs * 0.47, fs * 0.49, 0, 0, Math.PI * 2); ctx.clip();
+    const hg = ctx.createRadialGradient(-fs * 0.15 * fc, -fs * 0.2, fs * 0.1, 0, 0, fs * 0.56);
+    hg.addColorStop(0, 'rgba(255,255,255,0.12)'); hg.addColorStop(0.55, 'rgba(0,0,0,0)'); hg.addColorStop(1, 'rgba(0,0,0,0.42)');
+    ctx.fillStyle = hg; ctx.fillRect(-fs / 2, -fs / 2, fs, fs);
+    ctx.restore();
+    // contorno de luz (el borde que ilumina el foco de atrás)
+    if (typeof LIGHT !== 'undefined' && LIGHT.on) {
+      ctx.save();
+      ctx.lineWidth = 1.5; ctx.lineCap = 'round';
+      const a0 = fc > 0 ? -1.0 : Math.PI - 1.0;
+      ctx.strokeStyle = LIGHT.rim; ctx.globalAlpha = 0.55;
+      ctx.beginPath(); ctx.arc(0, 0, fs * 0.465, a0, a0 + 2.0); ctx.stroke();
+      if (LIGHT.rim2) { ctx.strokeStyle = LIGHT.rim2; ctx.globalAlpha = 0.45; const b0 = fc > 0 ? Math.PI - 0.9 : -0.9; ctx.beginPath(); ctx.arc(0, 0, fs * 0.465, b0, b0 + 1.8); ctx.stroke(); }
+      ctx.restore();
+    }
+  }
   if (gap > 0.4) {
     // mejillas estiradas (color de piel) y hueco de la boca
     ctx.fillStyle = faceSkin(id, img, rig) || fallbackSkin;
@@ -288,9 +308,19 @@ function drawFighter(ctx, f, clock, opts = {}) {
   const OUT = c => (flash ? '#cfcfcf' : shade(c, -0.55));
   const back = c => (flash ? c : shade(c, -0.22));
   const path = pts => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); };
+  const shaded = !flash && !opts.ghost && !opts.reflect && !opts.portrait;
+  const fc = f.facing;
   const seg = (pts, col, w, outline = true) => {
     if (outline) { ctx.strokeStyle = OUT(col); ctx.lineWidth = w + 1.5; path(pts); ctx.stroke(); }
     ctx.strokeStyle = col; ctx.lineWidth = w; path(pts); ctx.stroke();
+    if (shaded && outline && w >= 5) {
+      // luz desde arriba-izquierda: brillo en un lado y sombra en el otro
+      ctx.save();
+      ctx.translate(w * 0.17 * fc, w * 0.12); ctx.strokeStyle = shade(col, -0.2); ctx.lineWidth = w * 0.26; ctx.globalAlpha = 0.7; path(pts); ctx.stroke();
+      ctx.restore(); ctx.save();
+      ctx.translate(-w * 0.2 * fc, -w * 0.16); ctx.strokeStyle = shade(col, 0.2); ctx.lineWidth = w * 0.2; ctx.globalAlpha = 0.55; path(pts); ctx.stroke();
+      ctx.restore();
+    }
   };
   const disc = (pt, r, col, outline = true) => {
     if (outline) { ctx.fillStyle = OUT(col); ctx.beginPath(); ctx.arc(pt[0], pt[1], r + 0.75, 0, Math.PI * 2); ctx.fill(); }
@@ -361,7 +391,13 @@ function drawFighter(ctx, f, clock, opts = {}) {
 
   // torso de papel
   torsoPath(); ctx.fillStyle = OUT(C.jacket); ctx.lineWidth = 1.6; ctx.strokeStyle = OUT(C.jacket); ctx.stroke();
-  ctx.fillStyle = C.jacket; ctx.fill();
+  if (shaded) {
+    const gA = [hip[0] - nx * w2 * fc, hip[1] - ny * w2 * fc], gB = [hip[0] + nx * w2 * fc, hip[1] + ny * w2 * fc];
+    const tg = ctx.createLinearGradient(gA[0], gA[1], gB[0], gB[1]);
+    tg.addColorStop(0, shade(C.jacket, 0.16)); tg.addColorStop(0.5, C.jacket); tg.addColorStop(1, shade(C.jacket, -0.34));
+    ctx.fillStyle = tg;
+  } else ctx.fillStyle = C.jacket;
+  ctx.fill();
   if (!flash && !opts.ghost) {
     ctx.save(); torsoPath(); ctx.clip();
     if (style === 'suit') {
@@ -427,6 +463,7 @@ function drawFighter(ctx, f, clock, opts = {}) {
   // cabeza grande de foto, sin cuello (estilo recortable)
   const ex = faceExpression(f, clock, opts.portrait);
   const rig = rigFor(ex.img);
+  ex.fc = f.facing; ex.lit = shaded;
   ctx.save();
   ctx.translate(fcx + ex.dx, fcy + ex.dy);
   if (lying) { ctx.translate(0, 8); ctx.rotate(-Math.PI / 2); ctx.translate(0, -8); }

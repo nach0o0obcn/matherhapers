@@ -363,6 +363,7 @@ const Game = {
     requestAnimationFrame(t => this.loop(t));
     const dt = Math.min(100, ts - (this.last || ts));
     this.last = ts;
+    if (typeof FX !== 'undefined' && this.running && !this.paused) FX.perf(dt);
     if (this.running && !this.paused) {
       this.acc += dt;
       let n = 0;
@@ -442,19 +443,16 @@ const Game = {
     ctx.save();
     if (this.shake > 0) ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
     if (this.running && this.p1) this.applyCamera(ctx); else ctx.translate(0, -GAME.VY);
-    drawStage(ctx, this.running ? this.stageId : (UI.menuStage || 'calle'), this.clock, this.hype);
+    const sid = this.running ? this.stageId : (UI.menuStage || 'calle');
+    drawStage(ctx, sid, this.clock, this.hype);
+    if (typeof FX !== 'undefined') { FX.setLight(sid); FX.stageLight(ctx, sid, this.clock); }
     if (this.running && this.p1 && this.sup) {
       // fondo oscurecido durante el ataque secreto
       ctx.fillStyle = `rgba(10,0,20,${Math.min(0.55, this.sup.t / 20)})`; ctx.fillRect(-50, -50, GAME.W + 100, GAME.H + 100);
     }
     if (this.running && this.p1) {
-      for (const f of [this.p1, this.p2]) {
-        if (f.hidden) continue;
-        const w = 26 * f.def.build.w * Math.max(0.5, 1 - (GAME.GROUND - f.y) / 120);
-        ctx.fillStyle = '#00000055';
-        ctx.beginPath(); ctx.ellipse(f.x, GAME.GROUND + 1, w / 2 + (f.state === 'ko' || f.state === 'down' ? 12 : 0), 3, 0, 0, Math.PI * 2); ctx.fill();
-      }
       const front = this.sup ? this.sup.f : (this.p2.state === 'attack' ? this.p2 : this.p1);
+      if (typeof FX !== 'undefined') for (const f of [this.p1, this.p2]) { FX.shadow(ctx, f); FX.reflect(ctx, f, this.clock, sid); }
       for (const f of [this.other(front), front]) this.drawFighterFull(ctx, f);
       for (const e of this.fx) e.draw(ctx, this.clock);
       if (this.sup) this.sup.ctl.draw(ctx, this.clock, this.sup.t);
@@ -464,6 +462,7 @@ const Game = {
       for (const p of this.popups) outlinedText(ctx, p.text, p.x, p.y - p.t * 0.6, p.t < 6 ? 10 + (6 - p.t) * 2 : 10, p.color, '#000', 'center', 3);
     }
     ctx.restore();
+    if (typeof FX !== 'undefined') FX.post(ctx, sid, this.clock, this.hype);
 
     if (!this.running || !this.p1) return;
     if (this.sup && this.sup.t < 45) this.drawSpeedLines(ctx, this.sup.f, 1 - this.sup.t / 45);

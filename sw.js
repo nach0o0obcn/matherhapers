@@ -1,9 +1,9 @@
 // Service worker: guarda el juego para jugar sin conexión.
 // Al publicar una versión nueva, cambia CACHE para que todos la reciban.
-const CACHE = 'matherhapers-v0.6.0';
+const CACHE = 'matherhapers-v0.7.0';
 const FILES = [
   './', 'index.html', 'css/style.css', 'manifest.webmanifest',
-  'js/config.js', 'js/input.js', 'js/audio.js', 'js/render.js',
+  'js/config.js', 'js/input.js', 'js/audio.js', 'js/fx.js', 'js/render.js',
   'js/fighter.js', 'js/ai.js', 'js/supers.js', 'js/stages.js', 'js/game.js', 'js/ui.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   ...['nacho','javi','alex','victor','marc','laio','david','eduardo','elias','oscar','lacoma'].flatMap(n => [`img/caras/${n}.png`, `img/caras/${n}_hit.png`, `img/caras/${n}_ko.png`]),

@@ -132,3 +132,11 @@ Personajes de papel recortado con la cabeza de foto grande, como en las series d
 - **Mandos táctiles:** más pequeños, translúcidos y pegados a las esquinas. La pausa queda justo debajo del reloj.
 - **Menús compactos** en pantallas bajas (menos de 430 px de alto): todo cabe sin cortarse y, si hiciera falta, se desplaza.
 - **iPhone:** aviso para añadirlo a la pantalla de inicio, que es la única forma de pantalla completa en Safari. En Android se pide pantalla completa y horizontal al pulsar JUGAR.
+
+## 13. v0.7: acabado visual de cine (`js/fx.js`)
+- **Brillo (bloom):** los neones, farolas y ventanas iluminadas desprenden luz. Se calcula en una copia pequeña de la imagen y se suma encima.
+- **Color de cine por escenario:** cada mundo tiene su tinte (cálido de tarde, neón en la discoteca, azul en La Bolsa) y viñeta en los bordes (`STAGE_LOOK`).
+- **Luz y atmósfera:** neblina en el horizonte, el suelo se oscurece hacia delante, rayos de luz y motas de polvo en los escenarios de día, reflejo de neón en los mojados.
+- **Luchadores con volumen:** degradado de luz en el torso, brazos y piernas con luz y sombra, cabeza con relieve y contorno de luz del color del escenario.
+- **Sombras suaves** de dos capas (difusa y de contacto) y **reflejo** de los luchadores en el suelo de los escenarios mojados.
+- **Rendimiento:** `FX.perf()` mide los fotogramas y, si el móvil va justo, baja solo la calidad (`FX.q` 2→1→0: primero reflejos, luego bloom, rayos y polvo).
