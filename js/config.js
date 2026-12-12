@@ -5,9 +5,11 @@
 
 const GAME = {
   name: 'MATHERHAPERS',
-  version: '0.5.0',
+  version: '0.6.0',
   W: 480,            // coordenadas lógicas del mundo
   H: 270,
+  VH: 270,           // alto visible (en móviles alargados se recorta cielo para llenar la pantalla)
+  VY: 0,             // recorte por arriba del mundo
   RES: 2,            // el canvas real es W*RES x H*RES (para que se vean las caras)
   GROUND: 240,
   STAGE_MARGIN: 14,

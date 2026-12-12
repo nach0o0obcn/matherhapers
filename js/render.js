@@ -737,7 +737,7 @@ function drawBanner(ctx, text, k, color1 = '#fff27a', color2 = '#ff7a00', size =
   // k: 0..1 progreso de aparición
   const s = k < 0.15 ? 2.2 - (k / 0.15) * 1.2 : 1;
   ctx.save();
-  ctx.translate(GAME.W / 2, GAME.H / 2 - 20);
+  ctx.translate(GAME.W / 2, GAME.VH / 2 - 20);
   ctx.scale(s, s);
   ctx.font = `bold ${size}px Impact, 'Arial Black', sans-serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';

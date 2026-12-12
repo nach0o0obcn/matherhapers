@@ -140,3 +140,19 @@ function readHumanInput(input) {
   // izquierda + derecha a la vez = nada
   if (input.held.left && input.held.right) input.held.left = input.held.right = false;
 }
+
+// ---------- Sin zoom ni gestos del navegador ----------
+// Safari ignora user-scalable=no: bloqueamos doble toque, pellizco y menú de pulsación larga.
+(function noBrowserZoom() {
+  if (typeof document === 'undefined' || !document.addEventListener) return;
+  let lastEnd = 0;
+  document.addEventListener('touchend', e => {
+    const now = Date.now();
+    if (now - lastEnd < 350) e.preventDefault();
+    lastEnd = now;
+  }, { passive: false });
+  document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+  for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+  document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  document.addEventListener('contextmenu', e => e.preventDefault());
+})();

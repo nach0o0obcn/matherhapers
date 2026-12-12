@@ -17,10 +17,35 @@ const Game = {
 
   init() {
     this.canvas = document.getElementById('game');
-    this.canvas.width = GAME.W * GAME.RES;
-    this.canvas.height = GAME.H * GAME.RES;
     this.ctx = this.canvas.getContext('2d');
+    this.fit();
+    const refit = () => { clearTimeout(this._fitT); this._fitT = setTimeout(() => this.fit(), 60); };
+    window.addEventListener('resize', refit);
+    window.addEventListener('orientationchange', refit);
+    document.addEventListener('fullscreenchange', refit);
+    if (window.visualViewport) visualViewport.addEventListener('resize', refit);
     requestAnimationFrame(t => this.loop(t));
+  },
+
+  // Ajusta el lienzo a la pantalla: sin bandas negras en móviles alargados y nítido en pantallas densas
+  fit() {
+    const vv = window.visualViewport;
+    const cw = vv ? vv.width : innerWidth, ch = vv ? vv.height : innerHeight;
+    const aspect = cw / Math.max(1, ch);
+    const vh = Math.round(Math.max(206, Math.min(GAME.H, GAME.W / Math.max(aspect, 0.1))));
+    const dpr = window.devicePixelRatio || 1;
+    const cssW = Math.min(cw, ch * GAME.W / vh), cssH = cssW * vh / GAME.W;
+    const res = Math.max(2, Math.min(3, Math.ceil(cssH * dpr / vh)));
+    if (res !== GAME.RES && typeof STAGE_CACHE !== 'undefined') for (const k in STAGE_CACHE) delete STAGE_CACHE[k];
+    GAME.VH = vh; GAME.VY = Math.round((GAME.H - vh) * 0.8); GAME.RES = res;
+    this.canvas.width = GAME.W * res; this.canvas.height = vh * res;
+    this.canvas.style.width = cssW + 'px'; this.canvas.style.height = cssH + 'px';
+    // posición del botón de pausa (debajo del reloj)
+    const root = document.documentElement.style;
+    root.setProperty('--hud-bottom', (cssH * 40 / vh) + 'px');
+    root.setProperty('--game-h', cssH + 'px');
+    root.setProperty('--game-w', cssW + 'px');
+    if (this.ctx) this.render();
   },
 
   get canAct() { return this.phase === 'fight' && !this.cine; },
@@ -41,7 +66,7 @@ const Game = {
     this.p1.resetRound(); this.p2.resetRound();
     this.in1.clear(); this.in2.clear();
     this.projectiles = []; this.particles = []; this.fx = []; this.sparks = []; this.popups = [];
-    this.cam = { z: 1, x: GAME.W / 2, y: GAME.H / 2 };
+    this.cam = { z: 1, x: GAME.W / 2, y: GAME.VY + GAME.VH / 2 };
     this.cine = null; this.sup = null; this.freezeOppSoft = false;
     this.timer = GAME.ROUND_TIME * 60;
     this.phase = 'intro'; this.phaseT = 0;
@@ -352,8 +377,13 @@ const Game = {
 
   updateCamera() {
     const A = this.p1, B = this.p2, cam = this.cam;
-    let z = 1, fx = (A.x + B.x) / 2, fy = GAME.H * 0.62;
-    if (this.sup && this.sup.t < 40) { z = 1.14; fx = this.sup.f.x; fy = this.sup.f.y - 50; }
+    let z = 1, fx = (A.x + B.x) / 2, fy = GAME.VY + GAME.VH / 2;
+    if (this.mobile) {
+      // en el móvil la cámara se acerca cuando están cerca para que se vean grandes
+      z = Math.max(1, Math.min(1.14, GAME.W * 0.72 / (Math.abs(A.x - B.x) + 190)));
+      fy = GAME.GROUND + 4 - GAME.VH / (2 * z) * 0.86 * 1.0;
+    }
+    if (this.sup && this.sup.t < 40) { z = Math.max(z, 1.14); fx = this.sup.f.x; fy = this.sup.f.y - 50; }
     else if (this.phase === 'ko' && this.phaseT < 120) {
       const loser = A.hp <= 0 ? A : B.hp <= 0 ? B : null;
       if (loser) { z = 1.22; fx = loser.x; fy = loser.y - 30; }
@@ -363,19 +393,22 @@ const Game = {
     cam.y += (fy - cam.y) * 0.15;
   },
 
-  applyCamera(ctx) {
+  camCenter() {
     const c = this.cam, z = c.z;
-    if (z < 1.001) return;
-    const hw = GAME.W / (2 * z), hh = GAME.H / (2 * z);
-    const cx = Math.max(hw, Math.min(GAME.W - hw, c.x)), cy = Math.max(hh, Math.min(GAME.H - hh, c.y));
-    ctx.translate(GAME.W / 2, GAME.H / 2); ctx.scale(z, z); ctx.translate(-cx, -cy);
+    const hw = GAME.W / (2 * z), hh = GAME.VH / (2 * z);
+    return [Math.max(hw, Math.min(GAME.W - hw, c.x)), Math.max(hh, Math.min(GAME.H - hh, c.y))];
+  },
+
+  applyCamera(ctx) {
+    const z = this.cam.z, [cx, cy] = this.camCenter();
+    ctx.translate(GAME.W / 2, GAME.VH / 2); ctx.scale(z, z); ctx.translate(-cx, -cy);
   },
 
   drawSpeedLines(ctx, f, k) {
     ctx.save();
     ctx.globalAlpha = 0.5 * k;
     ctx.strokeStyle = '#ffffff';
-    const cx = GAME.W / 2, cy = GAME.H / 2;
+    const cx = GAME.W / 2, cy = GAME.VH / 2;
     for (let i = 0; i < 36; i++) {
       const a = (i / 36) * Math.PI * 2 + (this.clock % 7) * 0.05;
       const r0 = 150 + ((i * 37 + this.clock * 9) % 60), r1 = 320;
@@ -408,7 +441,7 @@ const Game = {
     ctx.setTransform(GAME.RES, 0, 0, GAME.RES, 0, 0);
     ctx.save();
     if (this.shake > 0) ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
-    if (this.running && this.p1) this.applyCamera(ctx);
+    if (this.running && this.p1) this.applyCamera(ctx); else ctx.translate(0, -GAME.VY);
     drawStage(ctx, this.running ? this.stageId : (UI.menuStage || 'calle'), this.clock, this.hype);
     if (this.running && this.p1 && this.sup) {
       // fondo oscurecido durante el ataque secreto
@@ -436,7 +469,7 @@ const Game = {
     if (this.sup && this.sup.t < 45) this.drawSpeedLines(ctx, this.sup.f, 1 - this.sup.t / 45);
     if (this.cine) this.drawCine(ctx);
     drawHUD(ctx, this);
-    if (this.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${this.flash / 10})`; ctx.fillRect(0, 0, GAME.W, GAME.H); }
+    if (this.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${this.flash / 10})`; ctx.fillRect(0, 0, GAME.W, GAME.VH); }
     if (this.phase === 'intro') {
       if (this.phaseT < 65) drawBanner(ctx, `RONDA ${this.round}`, this.phaseT / 65);
       else drawBanner(ctx, '¡PELEA!', (this.phaseT - 65) / 45, '#ffffff', '#ff3b3b', 52);
@@ -458,17 +491,15 @@ const Game = {
   },
 
   toScreen(x, y) {
-    const c = this.cam, z = c.z;
-    if (z < 1.001) return [x, y];
-    const hw = GAME.W / (2 * z), hh = GAME.H / (2 * z);
-    const cx = Math.max(hw, Math.min(GAME.W - hw, c.x)), cy = Math.max(hh, Math.min(GAME.H - hh, c.y));
-    return [(x - cx) * z + GAME.W / 2, (y - cy) * z + GAME.H / 2];
+    const z = this.cam.z, [cx, cy] = this.camCenter();
+    return [(x - cx) * z + GAME.W / 2, (y - cy) * z + GAME.VH / 2];
   },
 
   drawCine(ctx) {
     const c = this.cine, f = c.f, k = c.t / c.dur;
-    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, GAME.W, GAME.H);
+    ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 0, GAME.W, GAME.VH);
     if (c.type === 'transform') {
+      ctx.save(); this.applyCamera(ctx);
       // rayos
       if (c.t % 10 < 3) {
         ctx.strokeStyle = f.def.aura; ctx.lineWidth = 2;
@@ -480,18 +511,21 @@ const Game = {
       drawTwinIfReady(ctx, f, this.clock, c.t);
       drawFighter(ctx, f, this.clock, { pose: POSE.win });
       f.powered = was;
+      ctx.restore();
       drawBanner(ctx, c.text, Math.min(1, c.t / 40), '#ffffff', f.def.aura, c.text.length > 22 ? 20 : 26);
     } else {
       // presentación del ataque secreto: la cara cruza la pantalla
       const img = FACES[f.def.face];
-      const band = 70, y = GAME.H / 2 - band / 2 - 10;
+      const band = 70, y = GAME.VH / 2 - band / 2 - 10;
       ctx.fillStyle = f.def.aura; ctx.fillRect(0, y, GAME.W, band);
       ctx.fillStyle = '#000'; ctx.fillRect(0, y + 3, GAME.W, band - 6);
       const slide = k < 0.2 ? (1 - k / 0.2) : 0;
       const fx = (f.side === 0 ? 90 : GAME.W - 90) + (f.side === 0 ? -1 : 1) * slide * 200;
       if (img) ctx.drawImage(img, fx - 34, y + 1, 68, 68);
       outlinedText(ctx, c.text, f.side === 0 ? 150 : GAME.W - 150, y + band / 2, c.text.length > 14 ? 18 : 24, '#fff', f.def.aura, f.side === 0 ? 'left' : 'right', 4);
+      ctx.save(); this.applyCamera(ctx);
       drawFighter(ctx, f, this.clock, { pose: POSE.windup });
+      ctx.restore();
     }
   },
 };

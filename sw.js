@@ -1,6 +1,6 @@
 // Service worker: guarda el juego para jugar sin conexión.
 // Al publicar una versión nueva, cambia CACHE para que todos la reciban.
-const CACHE = 'matherhapers-v0.5.0';
+const CACHE = 'matherhapers-v0.6.0';
 const FILES = [
   './', 'index.html', 'css/style.css', 'manifest.webmanifest',
   'js/config.js', 'js/input.js', 'js/audio.js', 'js/render.js',

@@ -123,3 +123,12 @@ Personajes de papel recortado con la cabeza de foto grande, como en las series d
   - En la transformación y en el ataque secreto gritan.
   - La boca se mueve con cualquier bocadillo, también los de los ataques secretos.
 - **Menú:** la vista previa del luchador parpadea y mueve la boca al seleccionarlo.
+
+## 12. v0.6: el móvil, bien
+- **Sin zoom accidental:** todos los elementos usan `touch-action: manipulation` y el juego y los mandos `none`. Por código se bloquean el doble toque, el pellizco (Safari ignora `user-scalable=no`) y el menú de pulsación larga.
+- **Pantalla completa sin bandas:** el lienzo se adapta a la forma de la pantalla. En móviles alargados se recorta un poco de cielo (alto visible `GAME.VH`, de 206 a 270) en lugar de dejar franjas negras. En PC (16:9) se ve igual que antes.
+- **Más nítido:** la resolución interna se elige según la densidad de la pantalla (×2 a ×3) y los retratos de los menús tienen más píxeles.
+- **Cámara en el móvil:** se acerca hasta ×1,14 cuando los luchadores están cerca para que se vean más grandes.
+- **Mandos táctiles:** más pequeños, translúcidos y pegados a las esquinas. La pausa queda justo debajo del reloj.
+- **Menús compactos** en pantallas bajas (menos de 430 px de alto): todo cabe sin cortarse y, si hiciera falta, se desplaza.
+- **iPhone:** aviso para añadirlo a la pantalla de inicio, que es la única forma de pantalla completa en Safari. En Android se pide pantalla completa y horizontal al pulsar JUGAR.

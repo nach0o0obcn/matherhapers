@@ -15,6 +15,12 @@ const UI = {
   menuStage: 'calle',
 
   init() {
+    // iPhone en Safari: la pantalla completa solo existe al añadirlo a la pantalla de inicio
+    if (/iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone) {
+      const tip = document.createElement('p'); tip.className = 'ios-tip';
+      tip.innerHTML = 'Para jugar a <b>pantalla completa</b>: pulsa <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>.';
+      $('scr-mode').appendChild(tip);
+    }
     document.querySelectorAll('[data-name]').forEach(el => el.textContent = GAME.name);
     document.title = GAME.name;
     $('version').textContent = `v${GAME.version} · ${CHARACTERS.length} luchadores · ${this.wins} victorias`;
@@ -267,7 +273,7 @@ const UI = {
       STAGES.forEach((st, i) => {
         const t = document.createElement('div');
         t.className = 'stile'; t.dataset.i = i;
-        const cv = document.createElement('canvas'); cv.width = 160; cv.height = 90;
+        const cv = document.createElement('canvas'); cv.width = 320; cv.height = 180;
         if (!st.tbd) drawStageThumb(cv, st.id);
         const n = document.createElement('div'); n.className = 'sname';
         t.append(cv, n);
