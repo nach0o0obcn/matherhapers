@@ -350,7 +350,13 @@ function buildStageCanvas(id) {
 
 function stageCanvas(id) {
   if (!STAGE_DRAW[id]) id = 'calle';
-  return STAGE_CACHE[id] || (STAGE_CACHE[id] = buildStageCanvas(id));
+  if (!STAGE_CACHE[id]) {
+    // los fondos detallados pesan: se guardan solo los últimos 3 para no llenar la memoria del móvil
+    const keys = Object.keys(STAGE_CACHE);
+    if (keys.length >= 3) delete STAGE_CACHE[keys[0]];
+    STAGE_CACHE[id] = buildStageCanvas(id);
+  }
+  return STAGE_CACHE[id];
 }
 
 // Detalles animados encima del fondo
@@ -423,6 +429,7 @@ function drawStage(ctx, id, clock, hype) {
       break;
     }
   }
+  if (typeof STAGE_ANIM !== 'undefined' && STAGE_ANIM[id]) STAGE_ANIM[id](ctx, t, hype);
   drawStageLife(ctx, id, t, hype);
 }
 
@@ -492,5 +499,9 @@ function drawStageLife(ctx, id, t, hype) {
 function drawStageThumb(canvas, id) {
   const g = canvas.getContext('2d');
   g.imageSmoothingQuality = 'high';
-  g.drawImage(stageCanvas(id), 0, 0, canvas.width, canvas.height);
+  if (STAGE_CACHE[id]) { g.drawImage(STAGE_CACHE[id], 0, 0, canvas.width, canvas.height); return; }
+  // se dibuja directamente a tamaño de miniatura: no gasta memoria de fondos completos
+  g.save(); g.scale(canvas.width / GAME.W, canvas.height / GAME.H);
+  (STAGE_DRAW[id] || STAGE_DRAW.calle)(g);
+  g.restore();
 }

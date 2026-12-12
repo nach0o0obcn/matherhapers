@@ -274,7 +274,7 @@ const UI = {
         const t = document.createElement('div');
         t.className = 'stile'; t.dataset.i = i;
         const cv = document.createElement('canvas'); cv.width = 320; cv.height = 180;
-        if (!st.tbd) drawStageThumb(cv, st.id);
+        if (!st.tbd) setTimeout(() => drawStageThumb(cv, st.id), 40 + i * 60);
         const n = document.createElement('div'); n.className = 'sname';
         t.append(cv, n);
         t.onclick = () => {

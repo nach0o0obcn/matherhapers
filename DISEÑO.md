@@ -140,3 +140,10 @@ Personajes de papel recortado con la cabeza de foto grande, como en las series d
 - **Luchadores con volumen:** degradado de luz en el torso, brazos y piernas con luz y sombra, cabeza con relieve y contorno de luz del color del escenario.
 - **Sombras suaves** de dos capas (difusa y de contacto) y **reflejo** de los luchadores en el suelo de los escenarios mojados.
 - **Rendimiento:** `FX.perf()` mide los fotogramas y, si el móvil va justo, baja solo la calidad (`FX.q` 2→1→0: primero reflejos, luego bloom, rayos y polvo).
+
+## 14. v0.8: 10 mundos nuevos con mucho más detalle
+- **Herramientas nuevas (`js/stages2.js`, objeto `S2`):** fachadas con plantas, ventanas con marco, reflejo de cielo, persianas y balcones de hierro; escaparates con toldo; aceras en perspectiva con losas, juntas, manchas y grietas; bordillos con cara superior y frontal; calzada con asfalto, rayas y alcantarillas; coches, plátanos con hojas con volumen, farolas, bancos, bolardos y transeúntes. La luz viene de la izquierda y las sombras caen a la derecha.
+- **Mundos (`js/stages3.js` y `js/stages4.js`):** Colegio Maristas, Paseo de Sant Joan (con el Arc de Triomf), El Snack, La Discoteca, Parque de la Ciutadella, Playa de la Barceloneta, Montjuïc, Las Ramblas, Barri Gòtic y Passeig de Gràcia.
+- **Animación (`js/stages5.js`, `STAGE_ANIM`):** coches que pasan, rayos y ecualizador de la discoteca, agua de la cascada, olas y brillos del mar, cabinas del teleférico, llama de los faroles, neón parpadeante. También el ambiente de luz (`STAGE_LOOK`) y la gente (`STAGE_LIFE`) de cada mundo.
+- **Desbloqueo:** ahora hay 10 mundos abiertos desde el principio (los 5 de siempre y los 5 primeros nuevos). Los otros se abren ganando combates, de 2 en 2.
+- **Memoria en el móvil:** solo se guardan en caché los 3 últimos fondos, y las miniaturas se dibujan directamente pequeñas y escalonadas.

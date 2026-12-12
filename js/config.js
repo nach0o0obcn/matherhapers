@@ -5,7 +5,7 @@
 
 const GAME = {
   name: 'MATHERHAPERS',
-  version: '0.7.0',
+  version: '0.8.0',
   W: 480,            // coordenadas lógicas del mundo
   H: 270,
   VH: 270,           // alto visible (en móviles alargados se recorta cielo para llenar la pantalla)
@@ -169,11 +169,23 @@ const STAGES = [
   { id: 'parque',   name: 'EL PARQUE',           place: 'Bancos del barrio',        unlocked: true },
   { id: 'piramides',name: 'PARQUE DE LAS PIRÁMIDES', place: 'Calle Industria, BCN', unlocked: true },
   { id: 'papa',     name: 'NO SE LO DIGAS A PAPÁ', place: 'Puerta del pub',         unlocked: true },
+  // v0.8: cinco mundos más desde el principio (con mucho más detalle)
+  { id: 'maristas',   name: 'COLEGIO MARISTAS',    place: 'La puerta del cole',        unlocked: true },
+  { id: 'sanjuan',    name: 'PASEO DE SANT JOAN',   place: 'Con el Arc de Triomf',      unlocked: true },
+  { id: 'snack',      name: 'EL SNACK',            place: 'Bocatas de madrugada',      unlocked: true },
+  { id: 'discoteca',  name: 'LA DISCOTECA',        place: 'Cola y alfombra roja',      unlocked: true },
+  { id: 'ciutadella', name: 'PARQUE DE LA CIUTADELLA', place: 'La cascada',            unlocked: true },
+  // se desbloquean ganando combates
   { id: 'topxic',   name: 'EL TOPXIC',           place: 'Puerta del pub' },
   { id: 'bolsa',    name: 'LA BOLSA',            place: 'Bar estilo Nueva York' },
   { id: 'sagrada',  name: 'SAGRADA FAMÍLIA',     place: 'El parque de enfrente' },
   { id: 'cine',     name: 'CINES DIAGONAL',      place: 'Avinguda Diagonal' },
   { id: 'espanyol', name: 'EL CAMPO',            place: 'Estadio perico' },
+  { id: 'barceloneta', name: 'PLAYA DE LA BARCELONETA', place: 'Arena, mar y chiringuito' },
+  { id: 'montjuic',   name: 'MONTJUÏC',           place: 'En lo alto de la montaña' },
+  { id: 'ramblas',    name: 'LAS RAMBLAS',        place: 'Quioscos y plátanos' },
+  { id: 'gotic',      name: 'BARRI GÒTIC',        place: 'Callejón de piedra' },
+  { id: 'gracia',     name: 'PASSEIG DE GRÀCIA',  place: 'Modernismo y taxis' },
 ];
 while (STAGES.length < 20) STAGES.push({ id: 'tbd' + STAGES.length, name: '???', place: 'Próximamente', tbd: true });
 
