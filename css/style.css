@@ -3,7 +3,7 @@ html, body {
   margin: 0; height: 100%; background: #000; color: #fff; overflow: hidden;
   font-family: Impact, 'Arial Black', 'Segoe UI', sans-serif;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-  touch-action: none; overscroll-behavior: none;
+  touch-action: manipulation; overscroll-behavior: none;
 }
 #app { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
 
@@ -259,3 +259,56 @@ html, body { height: 100%; height: 100dvh; position: fixed; inset: 0; width: 100
 }
 .ios-tip { font-family: system-ui, sans-serif; font-size: clamp(10px, 3.2vh, 13px); color: #3df2ff; text-align: center; margin: 0; opacity: .9; }
 .ios-tip b { color: #ffd000; }
+
+/* Edición arcade: el HUD de Canvas y los controles conservan sus posiciones. */
+#app { background: radial-gradient(ellipse at 50% 30%, #261d43 0%, #090b18 60%, #03040a 100%); }
+#arcade-frame { position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 50px #09082080; }
+#scr-mode, #scr-title {
+  background: linear-gradient(100deg, #080a23e8, #18082767 50%, #31101bdc);
+}
+#scr-title { gap: clamp(5px, 1.65dvh, 15px); }
+#scr-title .logo, #scr-mode .logo {
+  font-size: clamp(25px, min(9.8vw, 15dvh), 108px);
+  letter-spacing: .035em;
+  background-image: linear-gradient(#fffac4 4%, #ffe65a 33%, #fb9326 57%, #f1434f 79%, #81316a 96%);
+  filter: drop-shadow(4px 5px #09081d) drop-shadow(0 0 14px #f54b755d);
+}
+#scr-title .subtitle { color: #a6ffed; letter-spacing: .32em; }
+#scr-title .menu { width: min(390px, 78vw); }
+#scr-title .menu button, .big-choice {
+  background: linear-gradient(#2b2857, #171535);
+  outline-color: #b0a7ff;
+}
+#scr-title .menu .primary {
+  background: linear-gradient(#dc4e30, #921f3b);
+  outline-color: #ffcd70;
+}
+#scr-title .menu button:focus-visible, #scr-title .menu button:hover, #scr-title .menu .focus {
+  outline-color: #fff3a5;
+  filter: brightness(1.22);
+}
+.arcade-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 95%; }
+.arcade-actions button {
+  min-height: 34px; padding: 3px 11px; font: 700 clamp(10px, 2.5dvh, 13px) system-ui, sans-serif;
+  letter-spacing: .04em; outline-color: #5273a5; background: #10152ee8;
+}
+.arcade-actions [hidden], .arcade-status[hidden] { display: none; }
+.arcade-status {
+  margin: 0; max-width: min(550px, 88vw); color: #abfce5; text-align: center;
+  font: 650 clamp(10px, 2.8dvh, 14px) system-ui, sans-serif; overflow-wrap: anywhere;
+}
+#scr-title .foot { position: static; color: #d3caef; opacity: .8; }
+.tile.sel, .stile.sel { outline-color: #ffdf57; box-shadow: 0 0 0 1px #ffdf57, 0 0 12px #f968507b; }
+.tile .tname, .stile .sname { color: #fff1b0; background: #0c0b22e8; }
+@media (max-height: 430px) and (orientation: landscape) {
+  #scr-title .menu { width: min(90vw, 650px); min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #scr-title .menu button { min-height: 33px; padding-inline: 5px; }
+  .arcade-actions button { min-height: 36px; }
+}
+@media (max-height: 360px) {
+  #scr-title { gap: 5px; }
+  #scr-title .subtitle { margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}

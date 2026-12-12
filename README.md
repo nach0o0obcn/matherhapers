@@ -28,3 +28,11 @@ Manda ese enlace por WhatsApp:
 
 ## Añadir o cambiar luchadores
 Todo está en `js/config.js` → `CHARACTERS`. Ver `DISEÑO.md` para las reglas y la hoja de ruta.
+
+## Edición arcade 0.7.0
+
+- Abre el juego y usa **Pantalla completa** desde el menú o la pausa. En iPhone, abre en Safari y usa **Compartir → Añadir a pantalla de inicio**; gira el móvil al jugar.
+- **Instalar app** abre el diálogo cuando el navegador lo permite y, si no, muestra los pasos adecuados. No requiere una cuenta ni una tienda.
+- **Compartir juego** abre la hoja de compartir o copia el enlace sin parámetros.
+- El Callejón estrena un fondo original de estilo arcade, con una Barcelona de noche, y los luchadores mantienen todas sus caras, movimientos y controles.
+- La primera apertura necesita conexión; espera a que se descargue el juego antes de usarlo offline. Al actualizar, cierra las pestañas y ventanas antiguas del juego y vuelve a abrirlo con conexión.

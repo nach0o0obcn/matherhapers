@@ -15,12 +15,6 @@ const UI = {
   menuStage: 'calle',
 
   init() {
-    // iPhone en Safari: la pantalla completa solo existe al añadirlo a la pantalla de inicio
-    if (/iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone) {
-      const tip = document.createElement('p'); tip.className = 'ios-tip';
-      tip.innerHTML = 'Para jugar a <b>pantalla completa</b>: pulsa <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>.';
-      $('scr-mode').appendChild(tip);
-    }
     document.querySelectorAll('[data-name]').forEach(el => el.textContent = GAME.name);
     document.title = GAME.name;
     $('version').textContent = `v${GAME.version} · ${CHARACTERS.length} luchadores · ${this.wins} victorias`;
@@ -31,7 +25,7 @@ const UI = {
     window.addEventListener('keydown', unlock);
 
     document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { this.setMode(b.dataset.mode); Sfx.confirm(); this.show('title'); });
-    $('m-play').onclick = () => { Sfx.confirm(); this.goFullscreen(); this.openSelect(); };
+    $('m-play').onclick = () => { Sfx.confirm(); this.openSelect(); };
     $('m-diff').onclick = () => { this.difficulty = (this.difficulty + 1) % DIFFICULTIES.length; localStorage.setItem('mh_diff', this.difficulty); this.refreshLabels(); Sfx.select(); };
     $('m-controls').onclick = () => { Sfx.select(); this.show('controls'); };
     $('m-mode').onclick = () => { Sfx.select(); this.show('mode'); };
@@ -43,8 +37,7 @@ const UI = {
     $('stage-back').onclick = () => this.stageKey({ code: 'Escape', preventDefault() {} });
     $('stage-ok').onclick = () => this.stageConfirm();
     $('stage-random').onclick = () => { const open = STAGES.map((_, i) => i).filter(i => this.isStageOpen(i)); this.stageIdx = open[Math.floor(Math.random() * open.length)]; this.stageConfirm(); };
-    const openSt = STAGES.filter((st, i) => this.isStageOpen(i));
-    this.menuStage = openSt[Math.floor(Math.random() * openSt.length)].id;
+    this.menuStage = 'calle';
 
     $('r-again').onclick = () => { Sfx.confirm(); this.startFight(); };
     $('r-select').onclick = () => { Sfx.select(); this.openSelect(); };
@@ -92,15 +85,6 @@ const UI = {
     $('scr-pause').classList.toggle('active', on);
     if (!on) Game.paused = false;
     this.focusIdx = -1;
-  },
-
-  goFullscreen() {
-    if (this.mode !== 'mobile') return;
-    const el = document.documentElement;
-    const req = el.requestFullscreen || el.webkitRequestFullscreen;
-    if (req && !document.fullscreenElement) {
-      Promise.resolve(req.call(el)).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {});
-    }
   },
 
   toMenu() { Game.stop(); this.show('title'); },
@@ -360,6 +344,6 @@ window.addEventListener('load', () => {
   Game.init();
   preloadFaces().then(() => UI.init());
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
   }
 });

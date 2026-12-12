@@ -285,12 +285,17 @@ function drawFighter(ctx, f, clock, opts = {}) {
   if (powered && !lying) drawAura(ctx, f, clock, def.aura);
 
   // --- utilidades de "papel recortado": relleno plano + borde oscuro ---
-  const OUT = c => (flash ? '#cfcfcf' : shade(c, -0.55));
+  const OUT = c => (flash ? '#cfcfcf' : shade(c, -0.69));
   const back = c => (flash ? c : shade(c, -0.22));
   const path = pts => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); };
   const seg = (pts, col, w, outline = true) => {
-    if (outline) { ctx.strokeStyle = OUT(col); ctx.lineWidth = w + 1.5; path(pts); ctx.stroke(); }
+    if (outline) { ctx.strokeStyle = OUT(col); ctx.lineWidth = w + 2.3; path(pts); ctx.stroke(); }
     ctx.strokeStyle = col; ctx.lineWidth = w; path(pts); ctx.stroke();
+    if (outline && w > 5 && !flash && !opts.ghost) {
+      const high = pts.map(([x, y]) => [x - .85, y - 1.15]);
+      ctx.strokeStyle = shade(col, .23); ctx.lineWidth = Math.max(.8, w * .17);
+      path(high); ctx.stroke();
+    }
   };
   const disc = (pt, r, col, outline = true) => {
     if (outline) { ctx.fillStyle = OUT(col); ctx.beginPath(); ctx.arc(pt[0], pt[1], r + 0.75, 0, Math.PI * 2); ctx.fill(); }
@@ -360,7 +365,7 @@ function drawFighter(ctx, f, clock, opts = {}) {
   leg(P('fk'), P('ff'), false);
 
   // torso de papel
-  torsoPath(); ctx.fillStyle = OUT(C.jacket); ctx.lineWidth = 1.6; ctx.strokeStyle = OUT(C.jacket); ctx.stroke();
+  torsoPath(); ctx.fillStyle = OUT(C.jacket); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT(C.jacket); ctx.stroke();
   ctx.fillStyle = C.jacket; ctx.fill();
   if (!flash && !opts.ghost) {
     ctx.save(); torsoPath(); ctx.clip();
@@ -395,6 +400,8 @@ function drawFighter(ctx, f, clock, opts = {}) {
     } else if (style === 'tshirt') {
       const n = at(1.02, 0); ctx.fillStyle = C.skin; ctx.beginPath(); ctx.arc(n[0], n[1], 3.6, 0, Math.PI); ctx.fill();
     }
+    seg([at(.92, -w1 + 2), at(.74, -w1 + 2), at(.42, -w2 + 3)], shade(C.jacket, .31), 1.1, false);
+    seg([at(.65, w1 - 2.4), at(.2, w2 - 2.6)], shade(C.jacket, -0.28), 1.65, false);
     // sombra lateral de papel
     ctx.fillStyle = 'rgba(0,0,0,0.12)';
     ctx.beginPath(); ctx.moveTo(...at(1.1, -w1)); ctx.lineTo(...at(1.1, -w1 + 3)); ctx.lineTo(...at(-0.1, -w2 + 3)); ctx.lineTo(...at(-0.1, -w2)); ctx.closePath(); ctx.fill();
@@ -628,7 +635,7 @@ function drawBar(ctx, f, x, y, w, rightSide, clock) {
   const h = 11;
   // marco metálico
   const mg = ctx.createLinearGradient(0, y - 3, 0, y + h + 3);
-  mg.addColorStop(0, '#f4f4fa'); mg.addColorStop(0.45, '#8a8a9a'); mg.addColorStop(0.55, '#5a5a6a'); mg.addColorStop(1, '#d0d0dc');
+  mg.addColorStop(0, '#fff0bd'); mg.addColorStop(0.45, '#d79969'); mg.addColorStop(0.55, '#81464f'); mg.addColorStop(1, '#dea785');
   ctx.fillStyle = '#000'; slantPath(ctx, x - 4, y - 4, w + 8, h + 8, !rightSide); ctx.fill();
   ctx.fillStyle = mg; slantPath(ctx, x - 3, y - 3, w + 6, h + 6, !rightSide); ctx.fill();
   ctx.save();
@@ -640,7 +647,8 @@ function drawBar(ctx, f, x, y, w, rightSide, clock) {
   const low = f.hp / f.maxHp < 0.3;
   const gr = ctx.createLinearGradient(0, y, 0, y + h);
   if (low && Math.floor(clock / 8) % 2) { gr.addColorStop(0, '#ffb0a0'); gr.addColorStop(1, '#ff3a1a'); }
-  else { gr.addColorStop(0, '#fffbd0'); gr.addColorStop(0.35, '#ffe23a'); gr.addColorStop(1, '#e08a00'); }
+  else if (rightSide) { gr.addColorStop(0, '#fff6a9'); gr.addColorStop(0.45, '#ffa952'); gr.addColorStop(1, '#ce3947'); }
+  else { gr.addColorStop(0, '#e3ffc7'); gr.addColorStop(0.45, '#7ce499'); gr.addColorStop(1, '#22917e'); }
   ctx.fillStyle = gr;
   if (rightSide) ctx.fillRect(x, y, real, h); else ctx.fillRect(x + w - real, y, real, h);
   // brillo y marcas

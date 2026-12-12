@@ -113,26 +113,98 @@ const D = {
 // ---------- cada mundo ----------
 const STAGE_DRAW = {
   calle(g) {
-    const r = seeded(11);
-    D.sky(g, '#1b1036', '#4a2a5a', '#e07a4a', 70);
-    D.eixampleFacade(g, -10, 18, 170, 210, '#d9c3a0', '#3d6b4a', r);
-    D.eixampleFacade(g, 160, 6, 160, 222, '#c9a888', '#7a4a2a', r);
-    D.eixampleFacade(g, 320, 22, 170, 206, '#e0cfae', '#3d6b4a', r);
-    // bajos: persianas de tienda con grafitis
-    for (const [x, w, c] of [[0, 150, '#7a7a80'], [170, 130, '#6a6a72'], [330, 150, '#7a7a80']]) {
-      D.rect(g, '#2a2228', x - 4, 192, w + 8, 36);
-      D.rect(g, c, x, 196, w, 32);
-      for (let y = 198; y < 228; y += 3) D.rect(g, shade(c, -0.18), x, y, w, 0.7);
+    // Barcelona al anochecer: arte original por capas, dibujado en una cuadrícula de píxel.
+    const r = seeded(272);
+    const rect = (c, x, y, w, h) => D.rect(g, c, x, y, w, h);
+    const poly = (color, points) => {
+      g.fillStyle = color; g.beginPath(); g.moveTo(...points[0]);
+      for (const point of points.slice(1)) g.lineTo(...point);
+      g.closePath(); g.fill();
+    };
+    const sky = ['#191c46', '#262653', '#37305b', '#55355f', '#753b62', '#a44a66', '#c0616f', '#df827e', '#f4a187', '#ffbc87'];
+    sky.forEach((c, i) => rect(c, 0, i * 19, 480, 19));
+    for (let i = 0; i < 75; i++) rect(i % 5 ? '#7a6493' : '#f8cec0', (r() * 480) | 0, (r() * 110) | 0, i % 5 ? 1 : 2, 1);
+    // Sol escalonado y nubes partidas, como en una placa de arcade.
+    for (let j = -21; j <= 21; j += 3) {
+      const w = Math.round(Math.sqrt(22 * 22 - j * j));
+      rect(j < 8 ? '#ffce8f' : '#ffae79', 251 - w, 121 + j, 2 * w, j > 9 ? 2 : 3);
     }
-    D.text(g, 'MTHRS', 75, 212, 16, '#ff3d7f', { stroke: '#1a0a1a', lw: 3 });
-    D.text(g, 'XOSKI', 235, 210, 13, '#3df2ff', { stroke: '#0a1a2a', lw: 3 });
-    D.text(g, 'EL MIRA', 405, 213, 12, '#ffd000', { stroke: '#2a1a00', lw: 3 });
-    // contenedor verde
-    D.rect(g, '#2f6a3a', 300, 206, 26, 22); D.rect(g, '#244f2c', 298, 204, 30, 4);
-    D.lamp(g, 160, 228, 70); D.lamp(g, 470, 228, 70);
-    D.rect(g, '#555', 0, 226, GAME.W, 3);      // bordillo
-    D.panot(g, 229);
-    D.floorLines(g, 229);
+    for (let j = 0; j < 5; j++) {
+      const x = 172 + j * 18, y = 81 + (j % 3) * 13;
+      rect('#f3928c', x, y, 44 - j * 3, 2);
+      rect('#aa5676', x + 5, y + 3, 51 - j * 4, 2);
+    }
+    for (let x = 125; x < 379;) {
+      const w = 12 + ((r() * 15) | 0), y = 138 + ((r() * 24) | 0);
+      rect('#493050', x, y, w, 68); rect('#643d62', x, y, 2, 65);
+      for (let yy = y + 6; yy < 195; yy += 7) for (let xx = x + 4; xx < x + w - 3; xx += 5) {
+        if (r() > .35) rect(r() > .78 ? '#e89479' : '#744a67', xx, yy, 2, 3);
+      }
+      x += w + 2;
+    }
+    rect('#332439', 0, 204, 480, 28);
+    // Dos edificios con profundidad: piedra, ventanas cálidas y barandillas.
+    for (const [x, y, w, base, trim, tint] of [
+      [0, 22, 151, '#815563', '#c68b77', '#2bf0d0'],
+      [326, 35, 154, '#634d73', '#a67b8b', '#ffbd6b']
+    ]) {
+      rect('#271b35', x, y, w, 207);
+      rect(base, x + 3, y + 6, w - 9, 198 - y);
+      rect(trim, x + 1, y + 2, w - 4, 4);
+      rect('#43304d', x + w - 9, y + 7, 7, 197 - y);
+      for (let yy = y + 13; yy < 181; yy += 34) {
+        rect('#473047', x + 3, yy - 3, w - 9, 2);
+        for (let xx = x + 12; xx < x + w - 16; xx += 29) {
+          rect(trim, xx - 2, yy - 1, 21, 21);
+          rect('#231c39', xx, yy + 1, 17, 18);
+          const light = r() > .37;
+          rect(light ? '#d88166' : '#3f3d64', xx + 2, yy + 3, 13, 14);
+          rect(light ? '#ffd48e' : '#64577d', xx + 3, yy + 3, 11, 5);
+          rect('#382a48', xx + 8, yy + 2, 1, 16);
+          rect('#242239', xx - 3, yy + 13, 23, 1);
+          for (let k = -2; k < 21; k += 4) rect('#29253f', xx + k, yy + 14, 1, 6);
+          rect('#33223e', xx - 4, yy + 20, 25, 2);
+        }
+      }
+      rect('#372139', x + 6, 180, w - 15, 44);
+      rect('#18192b', x + 18, 191, w - 42, 33);
+      rect('#58405c', x + 20, 193, w - 46, 28);
+      for (let yy = 195; yy < 220; yy += 4) rect('#302840', x + 20, yy, w - 46, 1);
+      rect(tint, x + 13, 183, w - 30, 2);
+    }
+    D.text(g, 'MTHRS  /  92', 74, 202, 12, '#64efd7', { stroke: '#172d3a', lw: 3 });
+    D.text(g, 'EL MIRA', 404, 202, 12, '#ffc58f', { stroke: '#352039', lw: 3 });
+    // Cuerda de bombillas sobre el callejón y aleros escalonados.
+    for (let x = 135; x <= 344; x += 2) {
+      const y = 107 + Math.round(23 * (1 - ((x - 239) / 109) ** 2));
+      rect('#36223d', x, y, 2, 1);
+      if ((x - 135) % 18 === 0) {
+        rect('#5c3c51', x - 1, y + 1, 5, 6);
+        rect('#f1896d', x, y + 2, 3, 4); rect('#ffed9c', x + 1, y + 3, 1, 2);
+      }
+    }
+    for (const x of [165, 312]) {
+      rect('#262039', x, 157, 3, 70);
+      rect('#50354e', x + 1, 159, 1, 62);
+      rect('#30233f', x - 6, 153, 16, 5);
+      rect('#ffd69a', x - 4, 156, 12, 2);
+      poly('#ffaf671a', [[x - 4, 158], [x + 8, 158], [x + 25, 227], [x - 24, 227]]);
+    }
+    // Adoquines, brillos interrumpidos y línea del suelo.
+    rect('#302138', 0, 223, 480, 47);
+    const stones = ['#59415a', '#654862', '#6d4d63', '#513d59', '#76556a'];
+    for (let y = 224, row = 0; y < 270; y += 6 + row++) {
+      const h = 5 + row, w = 16 + row * 5;
+      for (let x = row % 2 ? -Math.round(w / 2) : 0; x < 480; x += w) {
+        rect(stones[(r() * stones.length) | 0], x, y, w - 1, h);
+        rect('#9c7280', x + 1, y, w - 4, 1);
+      }
+    }
+    for (const [x, col] of [[43, '#a76c89'], [177, '#ad7780'], [301, '#aa708a'], [401, '#a57785']]) {
+      for (let k = 0; k < 8; k++) rect(col, x + ((r() * 42) | 0), 227 + k * 5, 3 + ((r() * 12) | 0), 1);
+    }
+    rect('#f2b28a', 0, 223, 480, 1);
+    rect('#1f1b30', 0, 222, 480, 1);
   },
 
   terraza(g) {
@@ -359,7 +431,12 @@ function drawStage(ctx, id, clock, hype) {
   const t = clock;
   switch (id) {
     case 'calle': {
-      for (const x of [172, 482]) { ctx.fillStyle = `rgba(255,220,140,${0.18 + Math.sin(t * 0.07) * 0.03})`; ctx.beginPath(); ctx.moveTo(x - 4, 163); ctx.lineTo(x - 30, 228); ctx.lineTo(x + 22, 228); ctx.fill(); }
+      for (let i = 0; i < 14; i++) {
+        const x = (19 + i * 47 + Math.floor(t * .16)) % GAME.W;
+        const y = 164 + ((i * 13 + Math.floor(t * .11)) % 51);
+        ctx.fillStyle = i % 4 ? '#ecd88d42' : '#ffb07791';
+        ctx.fillRect(x, y, i % 4 ? 1 : 2, 1);
+      }
       break;
     }
     case 'terraza': {
