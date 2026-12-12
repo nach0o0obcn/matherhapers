@@ -26,7 +26,7 @@ const UI = {
     $('version').textContent = `v${GAME.version} · ${CHARACTERS.length} luchadores · ${this.wins} victorias`;
 
     // primer toque: activa el audio
-    const unlock = () => Sfx.unlock();
+    const unlock = () => { Sfx.unlock(); if (!Music.song) Music.play(Game.running ? Game.stageId : '_menu'); };
     window.addEventListener('pointerdown', unlock);
     window.addEventListener('keydown', unlock);
 
@@ -52,6 +52,8 @@ const UI = {
 
     $('btn-pause').onclick = () => Game.togglePause();
     $('p-resume').onclick = () => Game.togglePause();
+    const musicBtn = () => { Music.setOn(!Music.on); if (Music.on) Music.play(Game.running ? Game.stageId : '_menu', true); this.refreshLabels(); Sfx.select(); };
+    $('m-music').onclick = musicBtn; $('p-music').onclick = musicBtn;
     $('p-restart').onclick = () => { this.showPause(false); this.startFight(); };
     $('p-quit').onclick = () => { this.showPause(false); this.toMenu(); };
 
@@ -75,6 +77,7 @@ const UI = {
   refreshLabels() {
     $('diff-label').textContent = DIFFICULTIES[this.difficulty];
     $('mode-label').textContent = this.mode === 'mobile' ? 'MÓVIL' : 'PC';
+    $('music-label').textContent = $('music-label2').textContent = Music.on ? 'SÍ' : 'NO';
     $('ctl-pc').classList.toggle('current', this.mode !== 'mobile');
     $('ctl-mobile').classList.toggle('current', this.mode === 'mobile');
   },
@@ -91,6 +94,7 @@ const UI = {
   showPause(on) {
     $('scr-pause').classList.toggle('active', on);
     if (!on) Game.paused = false;
+    Music.duck(on);
     this.focusIdx = -1;
   },
 
@@ -103,7 +107,7 @@ const UI = {
     }
   },
 
-  toMenu() { Game.stop(); this.show('title'); },
+  toMenu() { Game.stop(); Music.play('_menu'); this.show('title'); },
 
   // ---------- Selección ----------
   buildGrid() {
@@ -135,7 +139,7 @@ const UI = {
   },
 
   openSelect() {
-    Game.stop();
+    Game.stop(); Music.play('_menu');
     this.sel.step = 'p1';
     this.sel.outfit = this.sel.o1 || 0;
     this.sel.cursor = this.sel.p1 ?? 0;
@@ -239,7 +243,7 @@ const UI = {
 
   showResult(res) {
     if (!Game.running) return;
-    Game.stop();
+    Game.stop(); Music.play('_menu');
     const t = $('res-title');
     t.textContent = res === 'win' ? '¡VICTORIA!' : res === 'lose' ? 'DERROTA' : 'EMPATE';
     t.classList.toggle('lose', res === 'lose');

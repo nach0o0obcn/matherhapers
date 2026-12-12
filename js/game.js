@@ -57,6 +57,7 @@ const Game = {
     this.stageId = stageId || 'calle';
     this.round = 1;
     this.running = true; this.paused = false;
+    if (typeof Music !== 'undefined') { Music.duck(false); Music.play(this.stageId); }
     this.startRound();
   },
 
@@ -189,6 +190,14 @@ const Game = {
 
   step() {
     this.clock++;
+    if (this.clock % 15 === 0 && typeof Music !== 'undefined') {
+      // la música se anima en el asalto decisivo, con poca vida o con el súper
+      const A = this.p1, B = this.p2, need = GAME.ROUNDS_TO_WIN;
+      let h = (A.wins === need - 1 && B.wins === need - 1) ? 0.5 : 0;
+      if (Math.min(A.hp / A.maxHp, B.hp / B.maxHp) < 0.3) h += 0.4;
+      if (A.powered || B.powered || this.sup) h += 0.3;
+      Music.heat = Math.min(1, h);
+    }
     if (this.shake > 0) this.shake--;
     if (this.hype > 0) this.hype--;
     if (this.flash > 0) this.flash--;

@@ -155,3 +155,11 @@ Personajes de papel recortado con la cabeza de foto grande, como en las series d
 - **Unida al cuerpo:** cuello corto del color de su piel con la sombra de la barbilla, borde oscuro de recortable, sombra, volumen y luz de contorno del escenario.
 - **Golpeado y K.O.** se tiñen en el momento (rojo / gris) en vez de ser archivos aparte.
 - **v0.9.1:** las caras de David, Laio y Elías (fotos muy pequeñas) se rehacen ampliando por pasos (x2 con limpieza de ruido y enfoque) y con color corregido: a David se le quita el reflejo azul del cielo en el pelo, sin tocar los ojos ni la cara.
+
+## 16. v0.10: música por mundo (techno, electrónica y rock)
+- **Sin archivos ni derechos de autor:** `js/music.js` toca la música en directo con WebAudio. Cada mundo tiene su canción, que sale siempre igual de su semilla (`MUSIC_STAGE`: estilo, tempo, tono y escala).
+- **Techno** (Discoteca, Pirámides, Topxic, La Bolsa, Montjuïc, Gòtic): bombo a negras, palmas, bajo rodante con filtro que se abre y se cierra, acordes cortos con eco y arpegio.
+- **Electrónica** (Terraza, Parque, Sant Joan, Ciutadella, Cines, Barceloneta, Gràcia y el menú): bajo a contratiempo, acordes largos que "respiran" con el bombo, arpegios y melodía.
+- **Rock** (Callejón, Papá, Maristas, Snack, Sagrada Família, El Campo, Ramblas): batería, bajo en corcheas, guitarra distorsionada (rasgueo apagado en la estrofa, acordes abiertos en el estribillo) y solo.
+- **Estructura de 16 compases:** entrada, parte completa, parón y subida con redoble. Se anima más (`Music.heat`) en el asalto decisivo, con poca vida o con el súper.
+- Suena más bajo en la pausa, vuelve a la del menú al acabar, y se puede quitar con **MÚSICA: SÍ/NO** en el menú y en la pausa (se recuerda).
