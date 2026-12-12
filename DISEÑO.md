@@ -1,0 +1,107 @@
+# MATHERHAPERS — Documento de diseño (v0.1)
+
+Juego de lucha 2D estilo arcade de los 90, protagonizado por nuestro grupo de amigos.
+
+## 1. Idea de arranque (Fase 1)
+- **1 jugador vs CPU**, combates 1 contra 1, al mejor de 3 rondas, 60 segundos por ronda.
+- **Todos los personajes desbloqueados** desde el principio para poder probarlos todos.
+- Eliges tu luchador y tu rival (o rival aleatorio) y la dificultad de la CPU (Fácil / Normal / Difícil).
+- Al abrir el juego eliges **Jugar en MÓVIL** (botones en pantalla) o **Jugar en PC** (teclado o mando).
+- Los personajes de esta fase son **de prueba** (dibujados por código). Más adelante se sustituyen por los avatares de los amigos.
+
+## 2. Distribución: gratis, sin tiendas
+| Opción | Coste | Veredicto |
+|---|---|---|
+| **Web-app instalable (PWA) en GitHub Pages** | **0 €** | ✅ Elegida |
+| App Store de iPhone | 99 $/año + revisión de Apple | ❌ |
+| Google Play | 25 $ pago único | ❌ (no hace falta) |
+| APK de Android enviado a mano | 0 € | Opcional más adelante (solo Android) |
+
+Cómo lo reciben los amigos: se les manda **un enlace** (por ejemplo `https://TU_USUARIO.github.io/matherhapers`).
+- **iPhone:** abrir el enlace en Safari → Compartir → "Añadir a pantalla de inicio".
+- **Android:** abrir en Chrome → "Instalar aplicación".
+- **PC:** abrir en el navegador (también se puede instalar).
+
+Una vez instalado tiene icono, se abre a pantalla completa y funciona **sin internet**. Cada vez que actualicemos el juego, a todos les llega solo.
+
+## 3. Controles
+| Acción | PC (teclado) | Móvil (pantalla) | Mando |
+|---|---|---|---|
+| Moverse | A / D o ← → | Cruceta izquierda | Stick / cruceta |
+| Saltar | W, ↑ o Espacio | Cruceta arriba | Stick arriba |
+| Agacharse | S o ↓ | Cruceta abajo | Stick abajo |
+| Bloquear | Mantener hacia atrás (agachado bloquea golpes bajos) | Igual | Igual |
+| Puñetazo | J o Z | Botón **P** | X / □ |
+| Patada | K o X | Botón **K** | A / ✕ |
+| Especial (proyectil) | L o C | Botón **★** | B / ○ |
+| Pausa | Esc o P | Botón ❚❚ | Start |
+
+## 4. Reglas de combate
+- Golpes **altos** (en el aire): se bloquean de pie. Golpes **bajos** (agachado): se bloquean agachado. Golpes **medios**: de cualquier forma.
+- El bloqueo quita un poco de vida ("chip").
+- La patada baja tumba al rival.
+- Un único proyectil a la vez por luchador. Dos proyectiles que chocan se anulan.
+- Si se acaba el tiempo, gana quien tenga más vida.
+
+## 5. Estadísticas de cada personaje
+Cada luchador tiene: **velocidad, fuerza, salto, vida** y un **especial** con su color y velocidad. Están en `js/config.js`: añadir un amigo es copiar un bloque y cambiar los valores.
+
+## 6. Hoja de ruta
+1. **Fase 1 (esta):** núcleo jugable vs CPU, menús, móvil/PC e instalable.
+2. **Fase 2:** avatares pixel art de cada amigo (a partir de sus fotos), nombres, colores y poderes propios.
+3. **Fase 3:** escenarios, música y efectos de sonido propios, pantalla de victoria con frase de cada uno.
+4. **Fase 4:** online 1vs1 con código de sala, cada uno desde su casa (gratis, WebRTC).
+5. **Opcional:** APK de Android.
+
+## 7. Estructura técnica
+HTML5 + JavaScript puro, sin dependencias ni instalación. Se dibuja en un canvas de 480×270 escalado en pixel art.
+```
+index.html            pantallas y menús
+css/style.css         estilos, controles táctiles
+js/config.js          nombre del juego y personajes  ← aquí se editan los luchadores
+js/input.js           teclado, táctil y mando
+js/audio.js           sonidos sintetizados (sin archivos)
+js/render.js          dibujo de luchadores, escenario y HUD
+js/fighter.js         física, ataques, estados
+js/ai.js              cerebro de la CPU
+js/game.js            rondas, golpes, bucle del juego
+js/ui.js              menús y navegación
+manifest.webmanifest  + sw.js   → instalable y sin conexión
+```
+Para probar en el PC basta con abrir `index.html` con doble clic.
+
+## 8. Fase 2 (v0.2) — los colegas
+**Luchadores** (caras recortadas de `jugadores/` → `img/caras/`):
+
+| Luchador | Alter ego | Ataque secreto |
+|---|---|---|
+| Nacho | — (súper saiyan) | ATAQUE PENE (censurado, 4 golpes) |
+| Javi | EL MIRA (gafas negras) | ¿CONOCES A JAVITO? (te parte en dos) |
+| Alex | GEMELOS MURGIA (sale Víctor) | MIRADA ACERO AZUL (láser doble) |
+| Víctor | GEMELOS MURGIA (sale Alex) | MIRADA ACERO AZUL |
+| Marc | CUÉLLAR | ATAQUE CASTOR (el castor te muerde) |
+| Laio | — | METRALLETAS (se esquivan agachándose) |
+| Óscar | XOSKI (cuernos) | MODO DIABLO (torbellino por la pista) |
+| Elías | — | EL ÚLTIMO PITI (quita la mitad de la vida + humo) |
+| David | — | COMBO DEL MALOTE *(provisional)* |
+| Eduardo | — | LLUVIA DE BIRRAS *(provisional)* |
+
+**Modo súper:** 4 golpes seguidos sin recibir daño → transformación (20 s). Con ★ / L se lanza el ataque secreto. Recibir un golpe antes de llegar a 4 pone la racha a cero.
+
+**Mundos:** 20 huecos. 5 abiertos (Callejón del Eixample, La Terraza, El Parque, Parque de las Pirámides, No se lo digas a papá). Cada 2 victorias se abre el siguiente: El Topxic, La Bolsa, Sagrada Família, Cines Diagonal, El Campo. Los otros 10, por diseñar.
+
+
+## 9. Fase 3 (v0.3): LACOMA, caras y ropa
+- **LACOMA** es el luchador nº 11. Su ataque secreto provisional es *Sonrisa deslumbrante* (destello que marea al rival y le da 3 golpes).
+- **Caras según la acción:** cada foto tiene una versión normal, una de golpe (tinte rojo) y una de K.O. (gris). Encima se dibujan cejas de cómic (enfado al pegar, preocupación al bloquear, dolor al recibir), ojos en X en el K.O. y estrellitas al caer. Nacho y Eduardo tienen una foto distinta para la victoria.
+- **Dos ropas por luchador:** TRAJE y CALLE (chándal, sudadera, camiseta o rayas). Se eligen en la selección (botón ROPA, o Q/E en el PC). En un espejo, la CPU lleva la otra ropa.
+
+## 10. Fase 4 (v0.4): acabado arcade (gráficos propios)
+Inspirado en los juegos de lucha arcade de los 2000, sin usar material de ningún juego existente.
+- **Animación:** el cuerpo se aplasta al aterrizar, se estira al saltar y al pegar, y los golpes dejan una estela en arco. Al ir rápido, o transformado y en movimiento, aparecen siluetas residuales.
+- **Efectos:** chispas de golpe según la fuerza (ligero, fuerte, súper), rombo azul al bloquear, anillo celeste en el parry, polvo al aterrizar y al caer, carteles de ¡PARRY! y ¡CONTRA!.
+- **Cámara:** hace zoom en la transformación, en el arranque del ataque secreto y en el K.O. Durante el secreto el fondo se oscurece y salen líneas de velocidad.
+- **Parry:** tocar hacia delante (o abajo para golpes bajos) hasta 10 fotogramas antes del impacto anula el golpe y da +1 de racha. No funciona contra ataques secretos. La CPU lo hace a veces en Normal y más en Difícil.
+- **Contraataque:** pegar al rival mientras arranca su ataque hace un 25 % más de daño.
+- **Interfaz:** barras de vida con marco metálico, inclinadas y con daño residual en rojo; placa con el nombre; medidor de RACHA de 4 casillas (arcoíris y temporizador cuando estás transformado); reloj metálico; contador de golpes grande.
+- **Escenarios:** público en los laterales que anima con los golpes fuertes y el K.O., transeúntes por el fondo (alguno mirando el móvil) y pájaros en los parques.

@@ -1,0 +1,344 @@
+// ============================================================
+//  Menús y navegación entre pantallas
+// ============================================================
+'use strict';
+
+const $ = id => document.getElementById(id);
+
+const UI = {
+  current: null,
+  mode: localStorage.getItem('mh_mode'),            // 'mobile' | 'pc' | null
+  difficulty: +(localStorage.getItem('mh_diff') ?? 1),
+  sel: { step: 'p1', p1: 0, p2: null, cursor: 0, o1: 0, o2: 1, outfit: 0 },
+  wins: +(localStorage.getItem('mh_wins') ?? 0),
+  stageIdx: 0,
+  menuStage: 'calle',
+
+  init() {
+    document.querySelectorAll('[data-name]').forEach(el => el.textContent = GAME.name);
+    document.title = GAME.name;
+    $('version').textContent = `v${GAME.version} · ${CHARACTERS.length} luchadores · ${this.wins} victorias`;
+
+    // primer toque: activa el audio
+    const unlock = () => Sfx.unlock();
+    window.addEventListener('pointerdown', unlock);
+    window.addEventListener('keydown', unlock);
+
+    document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { this.setMode(b.dataset.mode); Sfx.confirm(); this.show('title'); });
+    $('m-play').onclick = () => { Sfx.confirm(); this.goFullscreen(); this.openSelect(); };
+    $('m-diff').onclick = () => { this.difficulty = (this.difficulty + 1) % DIFFICULTIES.length; localStorage.setItem('mh_diff', this.difficulty); this.refreshLabels(); Sfx.select(); };
+    $('m-controls').onclick = () => { Sfx.select(); this.show('controls'); };
+    $('m-mode').onclick = () => { Sfx.select(); this.show('mode'); };
+    $('c-back').onclick = () => { Sfx.back(); this.show('title'); };
+
+    $('sel-back').onclick = () => this.selectBack();
+    $('sel-ok').onclick = () => this.selectConfirm();
+    document.querySelectorAll('#pv-outfits button').forEach(b => b.onclick = () => { this.sel.outfit = +b.dataset.o; Sfx.select(); this.refreshSelect(); });
+    $('stage-back').onclick = () => this.stageKey({ code: 'Escape', preventDefault() {} });
+    $('stage-ok').onclick = () => this.stageConfirm();
+    $('stage-random').onclick = () => { const open = STAGES.map((_, i) => i).filter(i => this.isStageOpen(i)); this.stageIdx = open[Math.floor(Math.random() * open.length)]; this.stageConfirm(); };
+    const openSt = STAGES.filter((st, i) => this.isStageOpen(i));
+    this.menuStage = openSt[Math.floor(Math.random() * openSt.length)].id;
+
+    $('r-again').onclick = () => { Sfx.confirm(); this.startFight(); };
+    $('r-select').onclick = () => { Sfx.select(); this.openSelect(); };
+    $('r-menu').onclick = () => { Sfx.back(); this.toMenu(); };
+
+    $('btn-pause').onclick = () => Game.togglePause();
+    $('p-resume').onclick = () => Game.togglePause();
+    $('p-restart').onclick = () => { this.showPause(false); this.startFight(); };
+    $('p-quit').onclick = () => { this.showPause(false); this.toMenu(); };
+
+    $('scr-vs').onclick = () => this.vsDone && this.vsDone();
+    Game.onMatchEnd = res => this.showResult(res);
+
+    window.addEventListener('keydown', e => this.onKey(e));
+    this.buildGrid();
+    if (this.mode) { this.setMode(this.mode); this.show('title'); }
+    else this.show('mode');
+  },
+
+  setMode(m) {
+    this.mode = m;
+    localStorage.setItem('mh_mode', m);
+    document.body.classList.toggle('mobile', m === 'mobile');
+    Game.mobile = m === 'mobile';
+    this.refreshLabels();
+  },
+
+  refreshLabels() {
+    $('diff-label').textContent = DIFFICULTIES[this.difficulty];
+    $('mode-label').textContent = this.mode === 'mobile' ? 'MÓVIL' : 'PC';
+    $('ctl-pc').classList.toggle('current', this.mode !== 'mobile');
+    $('ctl-mobile').classList.toggle('current', this.mode === 'mobile');
+  },
+
+  show(name) {
+    document.querySelectorAll('.screen:not(.overlay)').forEach(s => s.classList.remove('active'));
+    if (name) $('scr-' + name).classList.add('active');
+    this.current = name;
+    document.body.classList.toggle('playing', !name);
+    this.focusIdx = -1;
+    document.querySelectorAll('button.focus').forEach(b => b.classList.remove('focus'));
+  },
+
+  showPause(on) {
+    $('scr-pause').classList.toggle('active', on);
+    if (!on) Game.paused = false;
+    this.focusIdx = -1;
+  },
+
+  goFullscreen() {
+    if (this.mode !== 'mobile') return;
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (req && !document.fullscreenElement) {
+      Promise.resolve(req.call(el)).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {});
+    }
+  },
+
+  toMenu() { Game.stop(); this.show('title'); },
+
+  // ---------- Selección ----------
+  buildGrid() {
+    const grid = $('grid');
+    grid.innerHTML = '';
+    CHARACTERS.forEach((c, i) => {
+      const t = document.createElement('div');
+      t.className = 'tile'; t.dataset.i = i;
+      const cv = document.createElement('img'); cv.src = `img/caras/${c.face}.png?v=${GAME.version}`; cv.alt = c.name; cv.draggable = false;
+      const n = document.createElement('div'); n.className = 'tname'; n.textContent = c.name;
+      t.append(cv, n);
+      t.onclick = () => {
+        if (this.sel.cursor === i) this.selectConfirm();
+        else { this.sel.cursor = i; Sfx.select(); this.refreshSelect(); }
+      };
+      grid.appendChild(t);
+    });
+    const r = document.createElement('div');
+    r.className = 'tile random'; r.dataset.i = -1; r.textContent = '?';
+    r.title = 'Aleatorio';
+    r.onclick = () => {
+      if (this.sel.cursor === -1) this.selectConfirm();
+      else { this.sel.cursor = -1; Sfx.select(); this.refreshSelect(); }
+    };
+    grid.appendChild(r);
+    for (let i = 0; i < LOCKED_SLOTS; i++) {
+      const l = document.createElement('div'); l.className = 'tile locked'; l.textContent = '?'; grid.appendChild(l);
+    }
+  },
+
+  openSelect() {
+    Game.stop();
+    this.sel.step = 'p1';
+    this.sel.outfit = this.sel.o1 || 0;
+    this.sel.cursor = this.sel.p1 ?? 0;
+    this.show('select');
+    this.refreshSelect();
+  },
+
+  refreshSelect() {
+    const s = this.sel;
+    $('sel-title').textContent = s.step === 'p1' ? 'ELIGE TU LUCHADOR' : 'ELIGE A TU RIVAL';
+    $('sel-ok').textContent = s.step === 'p1' ? 'CONFIRMAR' : '¡A LUCHAR!';
+    document.querySelectorAll('#grid .tile').forEach(t => {
+      const i = +t.dataset.i;
+      t.classList.toggle('sel', i === s.cursor && !t.classList.contains('locked'));
+      t.classList.toggle('taken', s.step === 'p2' && i === s.p1);
+    });
+    const pv = $('pv-canvas');
+    if (s.cursor === -1) {
+      pv.getContext('2d').clearRect(0, 0, pv.width, pv.height);
+      $('pv-name').textContent = 'ALEATORIO';
+      $('pv-desc').textContent = 'Que decida el destino';
+      $('pv-stats').innerHTML = '';
+      $('pv-special').textContent = '';
+      return;
+    }
+    const c = CHARACTERS[s.cursor];
+    drawPortrait(pv, applyOutfit(c, s.outfit), { flip: s.step === 'p2' });
+    document.querySelectorAll('#pv-outfits button').forEach(b => { b.classList.toggle('on', +b.dataset.o === s.outfit); b.textContent = c.outfits[+b.dataset.o].name; });
+    $('pv-name').textContent = c.name;
+    $('pv-desc').textContent = c.desc;
+    const bar = v => `<div class="bar"><i style="width:${Math.min(100, v * 100)}%"></i></div>`;
+    $('pv-stats').innerHTML =
+      `<span>VELOCIDAD</span>${bar(c.stats.speed / 1.4)}` +
+      `<span>FUERZA</span>${bar(c.stats.power / 1.4)}` +
+      `<span>SALTO</span>${bar(c.stats.jump / 1.3)}` +
+      `<span>VIDA</span>${bar(c.stats.health / 130)}`;
+    $('pv-special').textContent = `Especial: ${c.special.name}`;
+  },
+
+  selectConfirm() {
+    const s = this.sel;
+    let pick = s.cursor;
+    if (pick === -1) {
+      const pool = CHARACTERS.map((_, i) => i).filter(i => s.step === 'p1' || i !== s.p1);
+      pick = pool[Math.floor(Math.random() * pool.length)];
+    }
+    Sfx.confirm();
+    if (s.step === 'p1') {
+      s.p1 = pick; s.o1 = s.cursor === -1 ? Math.floor(Math.random() * 2) : s.outfit; s.step = 'p2';
+      s.cursor = s.p2 != null && s.p2 !== pick ? s.p2 : (pick + 1) % CHARACTERS.length;
+      this.refreshSelect();
+    } else {
+      s.p2 = pick; s.o2 = s.cursor === -1 ? Math.floor(Math.random() * 2) : s.outfit;
+      if (s.p2 === s.p1 && s.o2 === s.o1) s.o2 = 1 - s.o1;   // espejo: otra ropa
+      this.openStages();
+    }
+  },
+
+  selectBack() {
+    Sfx.back();
+    if (this.sel.step === 'p2') { this.sel.step = 'p1'; this.sel.cursor = this.sel.p1; this.refreshSelect(); }
+    else this.show('title');
+  },
+
+  def1() { return applyOutfit(CHARACTERS[this.sel.p1], this.sel.o1); },
+  def2() { return applyOutfit(CHARACTERS[this.sel.p2], this.sel.o2); },
+
+  // ---------- VS y combate ----------
+  showVs() {
+    const a = this.def1(), b = this.def2();
+    drawPortrait($('vs1'), a, { full: true });
+    drawPortrait($('vs2'), b, { full: true, flip: true });
+    $('vs1-name').textContent = a.name;
+    $('vs2-name').textContent = b.name;
+    $('vs-stage').textContent = `${STAGES[this.stageIdx].name} · ${STAGES[this.stageIdx].place}`;
+    this.show('vs');
+    Sfx.bell();
+    const timer = setTimeout(() => this.vsDone && this.vsDone(), 2200);
+    this.vsDone = () => { clearTimeout(timer); this.vsDone = null; this.startFight(); };
+  },
+
+  startFight() {
+    this.show(null);
+    Game.start(this.def1(), this.def2(), this.difficulty, STAGES[this.stageIdx].id);
+  },
+
+  showResult(res) {
+    if (!Game.running) return;
+    Game.stop();
+    const t = $('res-title');
+    t.textContent = res === 'win' ? '¡VICTORIA!' : res === 'lose' ? 'DERROTA' : 'EMPATE';
+    t.classList.toggle('lose', res === 'lose');
+    const winner = res === 'lose' ? this.def2() : this.def1();
+    drawPortrait($('res-canvas'), winner, { full: true });
+    $('res-sub').textContent = res === 'win'
+      ? `${winner.name} gana a ${CHARACTERS[this.sel.p2].name} (CPU ${DIFFICULTIES[this.difficulty]})`
+      : res === 'lose' ? `${winner.name} te ha dado una paliza. ¿Revancha?` : 'Nadie gana esta vez';
+    let unlockMsg = '';
+    if (res === 'win') {
+      const before = this.unlockedCount();
+      this.wins++; localStorage.setItem('mh_wins', this.wins);
+      const after = this.unlockedCount();
+      if (after > before) unlockMsg = `🔓 ¡NUEVO MUNDO: ${STAGES[after - 1].name}!`;
+    }
+    $('res-unlock').textContent = unlockMsg;
+    this.show('result');
+  },
+
+  // ---------- Mundos ----------
+  unlockedCount() {
+    const drawn = STAGES.filter(st => !st.tbd).length;
+    const base = STAGES.filter(st => st.unlocked).length;
+    return Math.min(drawn, base + Math.floor(this.wins / GAME.WINS_PER_UNLOCK));
+  },
+  isStageOpen(i) { return !STAGES[i].tbd && i < this.unlockedCount(); },
+
+  openStages() {
+    const grid = $('stage-grid');
+    if (!grid.childElementCount) {
+      STAGES.forEach((st, i) => {
+        const t = document.createElement('div');
+        t.className = 'stile'; t.dataset.i = i;
+        const cv = document.createElement('canvas'); cv.width = 160; cv.height = 90;
+        if (!st.tbd) drawStageThumb(cv, st.id);
+        const n = document.createElement('div'); n.className = 'sname';
+        t.append(cv, n);
+        t.onclick = () => {
+          if (!this.isStageOpen(i)) { Sfx.back(); return; }
+          if (this.stageIdx === i) this.stageConfirm(); else { this.stageIdx = i; Sfx.select(); this.refreshStages(); }
+        };
+        grid.appendChild(t);
+      });
+    }
+    if (!this.isStageOpen(this.stageIdx ?? 0)) this.stageIdx = 0;
+    this.stageIdx = this.stageIdx ?? 0;
+    this.show('stage');
+    this.refreshStages();
+  },
+
+  refreshStages() {
+    const open = this.unlockedCount();
+    document.querySelectorAll('#stage-grid .stile').forEach(t => {
+      const i = +t.dataset.i, st = STAGES[i];
+      const ok = this.isStageOpen(i);
+      t.classList.toggle('locked', !ok);
+      t.classList.toggle('sel', i === this.stageIdx);
+      const base = STAGES.filter(x => x.unlocked).length;
+      const need = (i - base + 1) * GAME.WINS_PER_UNLOCK - this.wins;
+      t.querySelector('.sname').textContent = ok ? st.name : st.tbd ? '🔒 PRÓXIMAMENTE' : `🔒 GANA ${need} COMBATE${need === 1 ? '' : 'S'}`;
+    });
+    const st = STAGES[this.stageIdx];
+    $('stage-info').textContent = `${st.name} — ${st.place}`;
+  },
+
+  stageConfirm() { Sfx.confirm(); this.showVs(); },
+
+  stageKey(e) {
+    const k = e.code, cols = 5;
+    const moves = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1, ArrowUp: -cols, KeyW: -cols, ArrowDown: cols, KeyS: cols };
+    if (moves[k] !== undefined) {
+      let i = this.stageIdx + moves[k];
+      if (i >= 0 && i < STAGES.length && this.isStageOpen(i)) { this.stageIdx = i; Sfx.select(); this.refreshStages(); }
+      e.preventDefault();
+    } else if (k === 'Enter' || k === 'KeyJ' || k === 'Space') { this.stageConfirm(); e.preventDefault(); }
+    else if (k === 'Escape' || k === 'Backspace') { Sfx.back(); this.openSelect(); this.sel.step = 'p2'; this.sel.cursor = this.sel.p2; this.refreshSelect(); }
+  },
+
+  // ---------- Teclado en menús ----------
+  onKey(e) {
+    const pauseOpen = $('scr-pause').classList.contains('active');
+    if (!this.current && !pauseOpen) return;
+    const k = e.code;
+    if (this.current === 'select' && !pauseOpen) {
+      const cols = 6, total = CHARACTERS.length + 1; // + aleatorio
+      let idx = this.sel.cursor === -1 ? CHARACTERS.length : this.sel.cursor;
+      const moves = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1, ArrowUp: -cols, KeyW: -cols, ArrowDown: cols, KeyS: cols };
+      if (moves[k] !== undefined) {
+        idx = Math.max(0, Math.min(total - 1, idx + moves[k]));
+        this.sel.cursor = idx === CHARACTERS.length ? -1 : idx;
+        Sfx.select(); this.refreshSelect(); e.preventDefault();
+      } else if (k === 'Enter' || k === 'KeyJ' || k === 'Space') { this.selectConfirm(); e.preventDefault(); }
+      else if (k === 'KeyK' || k === 'KeyQ' || k === 'KeyE' || k === 'Tab') { this.sel.outfit = 1 - this.sel.outfit; Sfx.select(); this.refreshSelect(); e.preventDefault(); }
+      else if (k === 'Escape' || k === 'Backspace') this.selectBack();
+      return;
+    }
+    if (this.current === 'stage' && !pauseOpen) { this.stageKey(e); return; }
+    if (this.current === 'vs') { if (k === 'Enter' || k === 'Space') this.vsDone && this.vsDone(); return; }
+    // navegación vertical genérica por botones
+    const root = pauseOpen ? $('scr-pause') : $('scr-' + this.current);
+    const btns = [...root.querySelectorAll('button')].filter(b => b.offsetParent !== null);
+    if (!btns.length) return;
+    const dirs = { ArrowDown: 1, KeyS: 1, ArrowRight: 1, ArrowUp: -1, KeyW: -1, ArrowLeft: -1 };
+    if (dirs[k] !== undefined) {
+      this.focusIdx = this.focusIdx < 0 ? 0 : (this.focusIdx + dirs[k] + btns.length) % btns.length;
+      btns.forEach((b, i) => b.classList.toggle('focus', i === this.focusIdx));
+      Sfx.select(); e.preventDefault();
+    } else if (k === 'Enter' || k === 'KeyJ') {
+      const b = btns[this.focusIdx < 0 ? 0 : this.focusIdx];
+      if (b) { b.click(); e.preventDefault(); }
+    } else if (k === 'Escape' && this.current === 'controls') { $('c-back').click(); }
+  },
+};
+
+window.addEventListener('load', () => {
+  Keyboard.init();
+  Touch.init();
+  Game.init();
+  preloadFaces().then(() => UI.init());
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+});
