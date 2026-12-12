@@ -163,3 +163,16 @@ Personajes de papel recortado con la cabeza de foto grande, como en las series d
 - **Rock** (Callejón, Papá, Maristas, Snack, Sagrada Família, El Campo, Ramblas): batería, bajo en corcheas, guitarra distorsionada (rasgueo apagado en la estrofa, acordes abiertos en el estribillo) y solo.
 - **Estructura de 16 compases:** entrada, parte completa, parón y subida con redoble. Se anima más (`Music.heat`) en el asalto decisivo, con poca vida o con el súper.
 - Suena más bajo en la pausa, vuelve a la del menú al acabar, y se puede quitar con **MÚSICA: SÍ/NO** en el menú y en la pausa (se recuerda).
+
+## 17. v0.11: música electrónica nueva (techno y tech house)
+- Se quita el rock: ahora **todo es electrónica**, con 7 estilos y un tema distinto en cada una de las 20 pantallas y en el menú (tempo, tono, escala y patrones propios).
+  - **Tech house con mucho groove** (Callejón, Terraza, Snack, Barceloneta, Ramblas y menú): swing, bajo sincopado, shaker, congas y voces cortadas.
+  - **Minimal** (Parque, La Bolsa, Gràcia): bombo profundo, clics y pitidos.
+  - **Techno de pista** (Maristas, Discoteca, Gòtic): bombo con retumbe, ride y riff hipnótico.
+  - **Acid** (Pirámides, Topxic): línea de bajo con filtro resonante.
+  - **Techno melódico** (Sant Joan, Sagrada Família, Montjuïc): arpegios y pads.
+  - **Hard groove** (Papá, El Campo): toms, congas, cencerro y acorde en bucle.
+  - **Dub techno** (Ciutadella, Cines): acordes con mucho eco.
+- **Mezcla más nítida:** grupos separados (bombo, batería, bajo, sintes) con compresión por el bombo, ecualización final (menos sub, más brillo), reverb y eco ping-pong en estéreo, y limitador.
+- **Trucos de DJ:** cada tema entra con el filtro cerrado y se abre; tema de 64 compases (entrada, groove, melodía, parón, subida con ruido y redoble, silencio y drop con golpe); cambio de tema con cola de eco; en la pausa se cierra el filtro.
+- Medido sin altavoz en los 21 temas: graves entre el 47 y el 66 % de la energía, agudos entre el 2 y el 8 %, el mismo volumen en todos y sin saturar.

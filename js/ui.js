@@ -52,7 +52,7 @@ const UI = {
 
     $('btn-pause').onclick = () => Game.togglePause();
     $('p-resume').onclick = () => Game.togglePause();
-    const musicBtn = () => { Music.setOn(!Music.on); if (Music.on) Music.play(Game.running ? Game.stageId : '_menu', true); this.refreshLabels(); Sfx.select(); };
+    const musicBtn = () => { Music.setOn(!Music.on); if (Music.on && !Music.timer) Music.play(Game.running ? Game.stageId : '_menu'); this.refreshLabels(); Sfx.select(); };
     $('m-music').onclick = musicBtn; $('p-music').onclick = musicBtn;
     $('p-restart').onclick = () => { this.showPause(false); this.startFight(); };
     $('p-quit').onclick = () => { this.showPause(false); this.toMenu(); };
