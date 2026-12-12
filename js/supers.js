@@ -275,10 +275,9 @@ const SUPERS = {
           ctx.beginPath(); ctx.ellipse(off, y, w, 4, 0, 0, Math.PI * 2); ctx.fill();
         }
         ctx.globalAlpha = 1;
-        const img = FACES[f.def.face];
-        if (img) {
+        if (FACES[f.def.face]) {
           ctx.save(); ctx.translate(Math.sin(clock * 0.9) * 5, -46); ctx.scale(Math.cos(clock * 0.7) > 0 ? 1 : -1, 1);
-          ctx.drawImage(img, -10, -10, 20, 20); ctx.restore();
+          drawFaceIcon(ctx, f.def.face, 0, 0, 22); ctx.restore();
         }
         ctx.fillStyle = '#c80000';
         ctx.beginPath(); ctx.moveTo(-6, -56); ctx.lineTo(-10, -66); ctx.lineTo(-2, -57); ctx.fill();

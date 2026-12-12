@@ -5,7 +5,7 @@
 
 const GAME = {
   name: 'MATHERHAPERS',
-  version: '0.8.0',
+  version: '0.9.0',
   W: 480,            // coordenadas lógicas del mundo
   H: 270,
   VH: 270,           // alto visible (en móviles alargados se recorta cielo para llenar la pantalla)
@@ -21,14 +21,14 @@ const GAME = {
   WINS_PER_UNLOCK: 2,    // victorias necesarias para desbloquear el siguiente mundo
 };
 
-// face: imagen recortada en img/caras/
+// face: imagen recortada en img/caras/ · faceLaugh: boca abierta/risa · faceAlt: otro ángulo · faceWin: al ganar
 // colors: jacket (americana), shirt (camisa), tie (corbata), pants, shoes, skin (manos)
 // tie: 'long' | 'bow' | 'none'
 // alter: cómo se ve al transformarse (si tiene alter ego)
 // super: id del ataque secreto (ver js/supers.js)
 const CHARACTERS = [
   {
-    id: 'nacho', name: 'NACHO', face: 'nacho', faceWin: 'nacho2', desc: 'Barba de leyenda y gafas de sol',
+    id: 'nacho', name: 'NACHO', face: 'nacho', faceWin: 'nacho2', faceAlt: 'nacho_alt', desc: 'Barba de leyenda y gafas de sol',
     stats: { speed: 1.05, power: 1.1, jump: 1.0, health: 105 },
     build: { w: 1.05, h: 1.02 }, tie: 'long',
     colors: { skin: '#c8936a', jacket: '#1f2f6b', shirt: '#f2f2f2', tie: '#e07a1f', pants: '#1f2f6b', shoes: '#2a1a10' },
@@ -36,7 +36,7 @@ const CHARACTERS = [
     super: 'pene', superName: 'ATAQUE PENE', aura: '#ffd000',
   },
   {
-    id: 'javi', name: 'JAVI', face: 'javi', desc: 'Tranquilo... hasta que aparece El Mira',
+    id: 'javi', name: 'JAVI', face: 'javi', faceLaugh: 'javi_laugh', faceAlt: 'javi_alt', desc: 'Tranquilo... hasta que aparece El Mira',
     stats: { speed: 1.0, power: 1.05, jump: 0.98, health: 108 },
     build: { w: 1.12, h: 1.0 }, tie: 'long',
     colors: { skin: '#e8b89a', jacket: '#8a8d93', shirt: '#ffffff', tie: '#2346b8', pants: '#7d8087', shoes: '#151515' },
@@ -45,7 +45,7 @@ const CHARACTERS = [
     super: 'javito', superName: '¿CONOCES A JAVITO?', aura: '#ff2a4a',
   },
   {
-    id: 'alex', name: 'ALEX', face: 'alex', desc: 'Medio Murgia. El de la pajarita',
+    id: 'alex', name: 'ALEX', face: 'alex', faceLaugh: 'alex_laugh', desc: 'Medio Murgia. El de la pajarita',
     stats: { speed: 1.12, power: 0.95, jump: 1.08, health: 98 },
     build: { w: 1.0, h: 1.02 }, tie: 'bow',
     colors: { skin: '#e9b896', jacket: '#141c33', shirt: '#ffffff', tie: '#101830', pants: '#141c33', shoes: '#0d0d0d' },
@@ -54,7 +54,7 @@ const CHARACTERS = [
     super: 'murgia', superName: 'MIRADA ACERO AZUL', aura: '#3da5ff',
   },
   {
-    id: 'victor', name: 'VÍCTOR', face: 'victor', desc: 'La otra mitad Murgia',
+    id: 'victor', name: 'VÍCTOR', face: 'victor', faceLaugh: 'victor_laugh', desc: 'La otra mitad Murgia',
     stats: { speed: 1.05, power: 1.05, jump: 1.0, health: 102 },
     build: { w: 1.04, h: 1.02 }, tie: 'long',
     colors: { skin: '#dba582', jacket: '#2343a8', shirt: '#dfe8f5', tie: '#9a1b1b', pants: '#2343a8', shoes: '#1a120c' },
@@ -63,7 +63,7 @@ const CHARACTERS = [
     super: 'murgia', superName: 'MIRADA ACERO AZUL', aura: '#3da5ff',
   },
   {
-    id: 'marc', name: 'MARC', face: 'marc', desc: 'Sonrisa peligrosa. Esconde a Cuéllar',
+    id: 'marc', name: 'MARC', face: 'marc', faceLaugh: 'marc_laugh', desc: 'Sonrisa peligrosa. Esconde a Cuéllar',
     stats: { speed: 1.0, power: 1.08, jump: 1.0, health: 104 },
     build: { w: 1.05, h: 1.03 }, tie: 'long',
     colors: { skin: '#e2ae8a', jacket: '#1a2140', shirt: '#f2c6d6', tie: '#1a2140', pants: '#1a2140', shoes: '#111111' },
@@ -72,7 +72,7 @@ const CHARACTERS = [
     super: 'castor', superName: 'ATAQUE CASTOR', aura: '#c07a2a',
   },
   {
-    id: 'laio', name: 'LAIO', face: 'laio', desc: 'Mirada fría, gatillo fácil',
+    id: 'laio', name: 'LAIO', face: 'laio', faceLaugh: 'laio_laugh', faceAlt: 'laio_alt', desc: 'Mirada fría, gatillo fácil',
     stats: { speed: 1.18, power: 0.95, jump: 1.1, health: 95 },
     build: { w: 0.94, h: 1.04 }, tie: 'long',
     colors: { skin: '#e0b090', jacket: '#22305e', shirt: '#e0e6f0', tie: '#c41e2a', pants: '#22305e', shoes: '#0d0d0d' },
@@ -80,7 +80,7 @@ const CHARACTERS = [
     super: 'metralletas', superName: 'METRALLETAS', aura: '#ffcc00',
   },
   {
-    id: 'david', name: 'DAVID', face: 'david', desc: 'Chulería en traje gris',
+    id: 'david', name: 'DAVID', face: 'david', faceLaugh: 'david_laugh', faceAlt: 'david_alt', desc: 'Chulería en traje gris',
     stats: { speed: 1.08, power: 1.0, jump: 1.02, health: 100 },
     build: { w: 1.0, h: 1.06 }, tie: 'none',
     colors: { skin: '#d8a27e', jacket: '#7d8088', shirt: '#1c1c1c', tie: '#1c1c1c', pants: '#74777f', shoes: '#141414' },
@@ -88,7 +88,7 @@ const CHARACTERS = [
     super: 'malote', superName: 'COMBO DEL MALOTE', aura: '#ff5a1a',
   },
   {
-    id: 'eduardo', name: 'EDUARDO', face: 'eduardo', faceWin: 'eduardo2', desc: 'Calvo, gafas y birra en mano',
+    id: 'eduardo', name: 'EDUARDO', face: 'eduardo', faceWin: 'eduardo2', faceLaugh: 'eduardo2', desc: 'Calvo, gafas y birra en mano',
     stats: { speed: 0.92, power: 1.15, jump: 0.95, health: 112 },
     build: { w: 1.02, h: 1.08 }, tie: 'long',
     colors: { skin: '#e6b594', jacket: '#2a4fb0', shirt: '#ffffff', tie: '#9ec3e6', pants: '#2a4fb0', shoes: '#111111' },
@@ -96,7 +96,7 @@ const CHARACTERS = [
     super: 'birras', superName: 'LLUVIA DE BIRRAS', aura: '#ffb000',
   },
   {
-    id: 'elias', name: 'ELÍAS', face: 'elias', desc: 'Gafas de sol y siempre un piti',
+    id: 'elias', name: 'ELÍAS', face: 'elias', faceAlt: 'elias_alt', desc: 'Gafas de sol y siempre un piti',
     stats: { speed: 1.1, power: 1.0, jump: 1.05, health: 96 },
     build: { w: 0.95, h: 1.04 }, tie: 'long',
     colors: { skin: '#c99470', jacket: '#18213d', shirt: '#ffffff', tie: '#1f5fe0', pants: '#18213d', shoes: '#6a3a1a' },
@@ -104,7 +104,7 @@ const CHARACTERS = [
     super: 'cigarro', superName: 'EL ÚLTIMO PITI', aura: '#bdbdbd',
   },
   {
-    id: 'oscar', name: 'ÓSCAR', face: 'oscar', desc: 'Camisa roja y energía infinita',
+    id: 'oscar', name: 'ÓSCAR', face: 'oscar', faceLaugh: 'oscar_laugh', desc: 'Camisa roja y energía infinita',
     stats: { speed: 1.15, power: 1.0, jump: 1.05, health: 100 },
     build: { w: 1.06, h: 1.02 }, tie: 'long', noJacket: true,
     colors: { skin: '#e8b090', jacket: '#c0182a', shirt: '#c0182a', tie: '#141414', pants: '#141414', shoes: '#141414' },
@@ -189,25 +189,39 @@ const STAGES = [
 ];
 while (STAGES.length < 20) STAGES.push({ id: 'tbd' + STAGES.length, name: '???', place: 'Próximamente', tbd: true });
 
-// ---------- Rig de caras (estilo recortable: boca y ojos que se mueven) ----------
-// Posiciones en el recorte de la foto (0..1): ojos [x,y], boca [x,y], mw = ancho de la boca.
-// shades = lleva gafas de sol en la foto (no parpadea).
+// ---------- Rig de caras (recortes por el contorno real de la cabeza) ----------
+// Cada foto es un PNG/WebP de 256px sin fondo, con los ojos en horizontal a y=0.46.
+// Posiciones en la foto (0..1): ojos [x,y], boca [x,y], mw = ancho de la boca, chin = barbilla,
+// top = punto más alto del pelo, skin = color de piel (párpados, cuello, mejillas).
+// shades = gafas de sol (no parpadea) · glasses = gafas normales · noJaw = no abre la boca (puro)
 const FACE_RIG = {
-  nacho:    { eyes: [[0.31, 0.43], [0.64, 0.43]], mouth: [0.47, 0.72], mw: 0.22, shades: true },
-  nacho2:   { eyes: [[0.36, 0.40], [0.58, 0.38]], mouth: [0.30, 0.71], mw: 0.16, noJaw: true },
-  javi:     { eyes: [[0.42, 0.50], [0.66, 0.50]], mouth: [0.56, 0.71], mw: 0.20 },
-  alex:     { eyes: [[0.30, 0.50], [0.57, 0.49]], mouth: [0.48, 0.76], mw: 0.20 },
-  victor:   { eyes: [[0.28, 0.49], [0.53, 0.48]], mouth: [0.41, 0.76], mw: 0.20 },
-  marc:     { eyes: [[0.31, 0.45], [0.59, 0.45]], mouth: [0.47, 0.72], mw: 0.24 },
-  lacoma:   { eyes: [[0.29, 0.38], [0.60, 0.40]], mouth: [0.46, 0.71], mw: 0.22 },
-  laio:     { eyes: [[0.30, 0.48], [0.54, 0.45]], mouth: [0.42, 0.70], mw: 0.18 },
-  david:    { eyes: [[0.28, 0.43], [0.54, 0.43]], mouth: [0.42, 0.68], mw: 0.20 },
-  eduardo:  { eyes: [[0.36, 0.41], [0.61, 0.42]], mouth: [0.49, 0.64], mw: 0.18, glasses: true },
-  eduardo2: { eyes: [[0.33, 0.36], [0.62, 0.36]], mouth: [0.43, 0.66], mw: 0.20, glasses: true },
-  elias:    { eyes: [[0.21, 0.54], [0.50, 0.54]], mouth: [0.41, 0.78], mw: 0.18, shades: true },
-  oscar:    { eyes: [[0.29, 0.50], [0.56, 0.47]], mouth: [0.44, 0.73], mw: 0.20 },
+  nacho:       { eyes: [[0.384, 0.46], [0.588, 0.46]], mouth: [0.482, 0.636], mw: 0.139, chin: [0.487, 0.833], top: 0.141, skin: '#b05f64', shades: 1 },
+  nacho2:      { eyes: [[0.517, 0.46], [0.68, 0.46]], mouth: [0.528, 0.677], mw: 0.125, chin: [0.532, 0.855], top: 0.176, skin: '#ab6058', noJaw: 1 },
+  nacho_alt:   { eyes: [[0.578, 0.46], [0.685, 0.46]], mouth: [0.551, 0.611], mw: 0.087, chin: [0.481, 0.737], top: 0, skin: '#ae5f4d', shades: 1 },
+  javi:        { eyes: [[0.449, 0.46], [0.641, 0.46]], mouth: [0.568, 0.649], mw: 0.203, chin: [0.522, 0.821], top: 0.066, skin: '#d79488' },
+  javi_laugh:  { eyes: [[0.398, 0.46], [0.579, 0.46]], mouth: [0.534, 0.659], mw: 0.204, chin: [0.534, 0.789], top: 0.133, skin: '#b2797c' },
+  javi_alt:    { eyes: [[0.51, 0.46], [0.675, 0.46]], mouth: [0.589, 0.675], mw: 0.178, chin: [0.585, 0.825], top: 0.063, skin: '#d59285' },
+  alex:        { eyes: [[0.38, 0.46], [0.583, 0.46]], mouth: [0.479, 0.636], mw: 0.18, chin: [0.469, 0.793], top: 0.039, skin: '#d78c7b' },
+  alex_laugh:  { eyes: [[0.449, 0.46], [0.648, 0.46]], mouth: [0.598, 0.641], mw: 0.199, chin: [0.561, 0.801], top: 0.063, skin: '#d68d7c' },
+  victor:      { eyes: [[0.334, 0.46], [0.514, 0.46]], mouth: [0.402, 0.63], mw: 0.174, chin: [0.385, 0.784], top: 0.023, skin: '#874a55' },
+  victor_laugh:{ eyes: [[0.44, 0.46], [0.608, 0.46]], mouth: [0.547, 0.642], mw: 0.168, chin: [0.538, 0.767], top: 0, skin: '#a16661' },
+  marc:        { eyes: [[0.383, 0.46], [0.563, 0.46]], mouth: [0.465, 0.66], mw: 0.187, chin: [0.476, 0.83], top: 0.086, skin: '#ce8f85' },
+  marc_laugh:  { eyes: [[0.315, 0.46], [0.578, 0.46]], mouth: [0.456, 0.634], mw: 0.209, chin: [0.426, 0.825], top: 0.137, skin: '#cc8d78', shades: 1 },
+  laio:        { eyes: [[0.335, 0.46], [0.501, 0.46]], mouth: [0.381, 0.674], mw: 0.147, chin: [0.356, 0.786], top: 0.066, skin: '#c59893' },
+  laio_laugh:  { eyes: [[0.39, 0.46], [0.554, 0.46]], mouth: [0.484, 0.676], mw: 0.158, chin: [0.536, 0.809], top: 0.172, skin: '#ad828f' },
+  laio_alt:    { eyes: [[0.376, 0.46], [0.523, 0.46]], mouth: [0.414, 0.693], mw: 0.144, chin: [0.41, 0.828], top: 0.145, skin: '#c6948e' },
+  david:       { eyes: [[0.384, 0.46], [0.58, 0.46]], mouth: [0.468, 0.644], mw: 0.166, chin: [0.473, 0.754], top: 0.121, skin: '#b29493' },
+  david_laugh: { eyes: [[0.386, 0.46], [0.586, 0.46]], mouth: [0.495, 0.64], mw: 0.2, chin: [0.501, 0.755], top: 0.051, skin: '#b39493' },
+  david_alt:   { eyes: [[0.365, 0.46], [0.57, 0.46]], mouth: [0.469, 0.635], mw: 0.204, chin: [0.462, 0.73], top: 0.055, skin: '#b29392' },
+  eduardo:     { eyes: [[0.422, 0.46], [0.616, 0.46]], mouth: [0.53, 0.646], mw: 0.151, chin: [0.542, 0.861], top: 0.133, skin: '#b28e8a', glasses: 1 },
+  eduardo2:    { eyes: [[0.396, 0.46], [0.594, 0.46]], mouth: [0.451, 0.642], mw: 0.16, chin: [0.48, 0.813], top: 0.188, skin: '#876a7b', glasses: 1 },
+  elias:       { eyes: [[0.338, 0.46], [0.519, 0.46]], mouth: [0.42, 0.659], mw: 0.163, chin: [0.429, 0.786], top: 0.113, skin: '#a37373', shades: 1 },
+  elias_alt:   { eyes: [[0.306, 0.46], [0.454, 0.46]], mouth: [0.347, 0.634], mw: 0.121, chin: [0.37, 0.78], top: 0.145, skin: '#a37372', shades: 1 },
+  oscar:       { eyes: [[0.303, 0.46], [0.512, 0.46]], mouth: [0.414, 0.631], mw: 0.191, chin: [0.381, 0.786], top: 0.074, skin: '#c76e51' },
+  oscar_laugh: { eyes: [[0.34, 0.46], [0.534, 0.46]], mouth: [0.44, 0.646], mw: 0.157, chin: [0.429, 0.774], top: 0.172, skin: '#c98585' },
+  lacoma:      { eyes: [[0.403, 0.46], [0.6, 0.46]], mouth: [0.479, 0.642], mw: 0.175, chin: [0.486, 0.774], top: 0.168, skin: '#ce8966' },
 };
-const FACE_RIG_DEFAULT = { eyes: [[0.36, 0.44], [0.62, 0.44]], mouth: [0.48, 0.72], mw: 0.2 };
+const FACE_RIG_DEFAULT = { eyes: [[0.4, 0.46], [0.6, 0.46]], mouth: [0.5, 0.64], mw: 0.18, chin: [0.5, 0.8], top: 0.1, skin: '#d29a80' };
 function rigFor(imgId) { return FACE_RIG[String(imgId).replace(/_(hit|ko)$/, '')] || FACE_RIG_DEFAULT; }
 
 // Frases (la boca se mueve mientras hablan)

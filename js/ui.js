@@ -112,7 +112,7 @@ const UI = {
     CHARACTERS.forEach((c, i) => {
       const t = document.createElement('div');
       t.className = 'tile'; t.dataset.i = i;
-      const cv = document.createElement('img'); cv.src = `img/caras/${c.face}.png?v=${GAME.version}`; cv.alt = c.name; cv.draggable = false;
+      const cv = document.createElement('img'); cv.src = `img/caras/${c.face}.webp?v=${GAME.version}`; cv.alt = c.name; cv.draggable = false;
       const n = document.createElement('div'); n.className = 'tname'; n.textContent = c.name;
       t.append(cv, n);
       t.onclick = () => {

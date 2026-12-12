@@ -147,3 +147,10 @@ Personajes de papel recortado con la cabeza de foto grande, como en las series d
 - **Animación (`js/stages5.js`, `STAGE_ANIM`):** coches que pasan, rayos y ecualizador de la discoteca, agua de la cascada, olas y brillos del mar, cabinas del teleférico, llama de los faroles, neón parpadeante. También el ambiente de luz (`STAGE_LOOK`) y la gente (`STAGE_LIFE`) de cada mundo.
 - **Desbloqueo:** ahora hay 10 mundos abiertos desde el principio (los 5 de siempre y los 5 primeros nuevos). Los otros se abren ganando combates, de 2 en 2.
 - **Memoria en el móvil:** solo se guardan en caché los 3 últimos fondos, y las miniaturas se dibujan directamente pequeñas y escalonadas.
+
+## 15. v0.9: caras recortadas por el contorno real y gestos
+- **Recorte:** cada foto se recorta siguiendo el contorno de la cabeza (pelo, orejas, mandíbula), sin fondo, con el borde ajustado al color real y suavizado. Todas se alinean igual (ojos en horizontal, mismo tamaño de cara) y se iguala el color de piel entre las fotos de la misma persona. Se guardan en `img/caras/*.webp` (256px, unos 12 KB cada una).
+- **Varias fotos por personaje** (`config.js`): `face` normal, `faceLaugh` boca abierta o risa, `faceAlt` otro ángulo, `faceWin` al ganar. `FACE_RIG` guarda ojos, boca, barbilla, punto más alto y color de piel de cada foto.
+- **Gestos** (`faceExpression`): al hablar baja la mandíbula y en los golpes de voz salta a la foto de risa; al pegar grita con la foto de boca abierta; al bloquear se aparta (otro ángulo o ojos cerrados); quieto respira y a veces mira a otro lado o se ríe; al ganar alterna sus fotos. Cada cambio de foto da un pequeño salto, como un recortable.
+- **Unida al cuerpo:** cuello corto del color de su piel con la sombra de la barbilla, borde oscuro de recortable, sombra, volumen y luz de contorno del escenario.
+- **Golpeado y K.O.** se tiñen en el momento (rojo / gris) en vez de ser archivos aparte.
