@@ -442,12 +442,18 @@ function drawFighter(ctx, f, clock, opts = {}) {
   const stripe = C.stripe || '#ffffff';
   const shortSleeve = style === 'tshirt' || style === 'stripes';
 
+  const detail = !flash && !opts.ghost && !opts.reflect && (opts.portrait || FX.q > 0);
   // manopla con pulgar
   const mitten = (h, e, col) => {
     const ang = Math.atan2(h[1] - e[1], h[0] - e[0]);
     const th = [h[0] + Math.cos(ang - 1.4) * 3.6 * lw, h[1] + Math.sin(ang - 1.4) * 3.6 * lw];
     disc(th, 1.7 * lw, col);
     disc(h, 4 * lw, col);
+    if (detail) {
+      ctx.strokeStyle = shade(col, -0.42); ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.arc(...h, 3.45 * lw, 0.25, 2.4); ctx.stroke();
+      disc([h[0] - fc, h[1] - 2], 1.05, shade(col, 0.55), false);
+    }
   };
   const arm = (s, e, h, isBack) => {
     const col = isBack ? back(C.jacket) : C.jacket;
@@ -460,21 +466,35 @@ function drawFighter(ctx, f, clock, opts = {}) {
       if (style === 'chandal' && !flash) seg([s, e, lerp(e, h, 0.8)], isBack ? back(stripe) : stripe, 1.1 * lw, false);
       if (style === 'suit' && !def.noJacket && !flash) seg([lerp(h, e, 0.3), lerp(h, e, 0.16)], isBack ? back(C.shirt) : C.shirt, 6.4 * lw, false);
     }
+    if (detail) {
+      const crease = lerp(e, h, 0.28);
+      seg([e, [crease[0], crease[1] + 1]], '#170e263d', 1.6, false);
+      if (!isBack) seg([lerp(s, e, 0.16), lerp(s, e, 0.5)], '#ffffff33', 1, false);
+    }
     mitten(h, e, skin);
   };
   const leg = (k, ft, isBack) => {
     const col = isBack ? back(C.pants) : C.pants;
-    seg([P('hip'), k, ft], col, 9.2 * lw);
+    const ankle = lerp(ft, k, Math.min(0.5, 4.5 / (Math.hypot(ft[0] - k[0], ft[1] - k[1]) || 1)));
+    seg([P('hip'), k, ankle], col, 9.2 * lw);
     if (style === 'chandal' && !flash) seg([P('hip'), k, lerp(k, ft, 0.85)], isBack ? back(stripe) : stripe, 1.1 * lw, false);
+    if (detail) {
+      seg([lerp(P('hip'), k, 0.68), k, lerp(k, ft, 0.15)], shade(col, 0.19), 1.4, false);
+      seg([lerp(k, ft, 0.73), lerp(k, ft, 0.86)], shade(col, -0.46), 8.5 * lw, false);
+    }
     // zapato ovalado
     const sc = isBack ? back(C.shoes) : C.shoes;
     const cx = ft[0] + 2.6 * sx, cy = ft[1] - 2.2;
     ctx.fillStyle = OUT(sc); ctx.beginPath(); ctx.ellipse(cx, cy, 6.4 * sx, 3.6, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = sc; ctx.beginPath(); ctx.ellipse(cx, cy, 5.6 * sx, 2.9, 0, 0, Math.PI * 2); ctx.fill();
+    if (detail) {
+      seg([[cx - 5, cy + 2], [cx + 5, cy + 2]], style === 'suit' ? '#805b49' : '#ebe6d9', 1.4, false);
+      seg([[cx + 1, cy - 1.7], [cx + 4, cy - 1.1]], '#ffffff77', 1, false);
+    }
   };
 
   const hip = P('hip'), sh = P('sh'), hd = P('hd');
-  const fs = HEAD_SIZE, fcx = hd[0] + 1, fcy = hd[1] - 11;
+  const fs = HEAD_SIZE, fcx = hd[0] + 1, fcy = hd[1] - (lying ? 11 : 7);
 
   // eje del torso (sirve también tumbado)
   let ux = sh[0] - hip[0], uy = sh[1] - hip[1];
@@ -541,6 +561,27 @@ function drawFighter(ctx, f, clock, opts = {}) {
       seg([at(0.98, -2.5), at(0.74, -2.5)], stripe, 0.8, false); seg([at(0.98, 2.5), at(0.76, 2.5)], stripe, 0.8, false);
     } else if (style === 'tshirt') {
       const n = at(1.02, 0); ctx.fillStyle = C.skin; ctx.beginPath(); ctx.arc(n[0], n[1], 3.6, 0, Math.PI); ctx.fill();
+    }
+    if (detail) {
+      // Sombra bajo la barbilla, pliegues de cintura y luz de perfil.
+      const cloth = ctx.createLinearGradient(...sh, ...hip);
+      cloth.addColorStop(0, '#0b051d99'); cloth.addColorStop(0.42, '#0b051d00');
+      cloth.addColorStop(0.8, '#09071b12'); cloth.addColorStop(1, '#09071b69');
+      ctx.fillStyle = cloth; ctx.fillRect(-50, -85, 100, 100);
+      for (const side of [-1, 1]) {
+        seg([at(0.14, 12 * side), at(0.27, 5 * side)], '#08041961', 1.3, false);
+        seg([at(0.2, 12 * side), at(0.31, 5 * side)], '#ffffff33', 0.65, false);
+      }
+      seg([at(1, -10 * fc), at(0.78, -11 * fc), at(0.18, -12 * fc)], LIGHT.rim + 'ab', 1.5, false);
+      if (style === 'suit' && !def.noJacket) {
+        for (const side of [-1, 1]) {
+          path([at(1.05, side * 4), at(0.93, side * 8), at(0.81, side * 5), at(0.75, side * 7), at(0.36, 0)]);
+          ctx.closePath(); ctx.fillStyle = shade(C.jacket, side === -fc ? 0.27 : 0.12); ctx.fill();
+          ctx.strokeStyle = '#0a061b70'; ctx.lineWidth = 0.6; ctx.stroke();
+        }
+        seg([at(0.55, -9), at(0.57, -5)], '#fff7df', 1.2, false);
+        disc(at(0.28, 0), 0.86, '#e2bb79', false);
+      }
     }
     // sombra lateral de papel
     ctx.fillStyle = 'rgba(0,0,0,0.12)';

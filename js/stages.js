@@ -30,6 +30,17 @@ const D = {
   // fachada del Eixample: ventanas con balcones de hierro y persianas
   eixampleFacade(g, x, y, w, h, base, shutter, rnd) {
     D.rect(g, base, x, y, w, h);
+    const patina = seeded(107 + Math.abs(x));
+    const wall = g.createLinearGradient(x, y, x + w, y + h);
+    wall.addColorStop(0, '#ffefac77'); wall.addColorStop(0.65, '#80384238'); wall.addColorStop(1, '#281e4877');
+    D.rect(g, wall, x, y, w, h);
+    S2.grain(g, x, y, w, h, 1200, patina, ['#30162a20', '#ffffe533'], 0.8);
+    for (let fy = y + 6; fy < y + h - 20; fy += 26) {
+      D.rect(g, '#55273749', x, fy, w, 1.8);
+      D.rect(g, '#fff3d689', x, fy - 1, w, 1);
+    }
+    D.rect(g, '#25152e55', x + w - 5, y, 5, h);
+    D.rect(g, '#fff1be80', x + w - 6, y, 1, h);
     D.rect(g, shade(base, -0.25), x, y, w, 3);           // cornisa
     for (let fy = y + 10; fy < y + h - 34; fy += 26) {
       for (let fx = x + 8; fx < x + w - 14; fx += 22) {
@@ -38,10 +49,23 @@ const D = {
         D.rect(g, shutter, fx + 1, fy + 1, 10, open ? 7 : 16); // persiana
         if (!open) for (let ly = fy + 3; ly < fy + 17; ly += 2) D.rect(g, shade(shutter, -0.2), fx + 1, ly, 10, 0.6);
         else { D.rect(g, rnd() < 0.5 ? '#ffd88a' : '#3a3046', fx + 1, fy + 8, 10, 9); }
+        D.rect(g, '#25142880', fx, fy, 2, 17);
+        D.rect(g, '#fff3bfaa', fx - 1, fy - 1, 14, 1);
+        if (open) D.rect(g, '#261831aa', fx + 5.5, fy + 8, 1, 9);
+        g.fillStyle = '#29173152'; g.beginPath();
+        g.moveTo(fx - 3, fy + 19); g.lineTo(fx + 15, fy + 19);
+        g.lineTo(fx + 20, fy + 24); g.lineTo(fx + 2, fy + 24); g.fill();
         // balcón de hierro
         D.rect(g, shade(base, -0.15), fx - 3, fy + 17, 18, 2);
         g.strokeStyle = '#1a1a1a'; g.lineWidth = 0.7;
         g.beginPath(); g.moveTo(fx - 3, fy + 11); g.lineTo(fx + 15, fy + 11); g.stroke();
+        if (patina() < 0.34) {
+          D.rect(g, '#994531', fx - 1, fy + 13, 9, 4);
+          for (let j = 0; j < 13; j++) {
+            g.fillStyle = ['#1e453b', '#4b743d', '#88a54f', '#df4653'][j % 4];
+            g.beginPath(); g.arc(fx - 2 + patina() * 10, fy + 10 + patina() * 4, 1.3, 0, Math.PI * 2); g.fill();
+          }
+        }
         for (let bx = fx - 3; bx <= fx + 15; bx += 2.5) { g.beginPath(); g.moveTo(bx, fy + 11); g.lineTo(bx, fy + 17); g.stroke(); }
       }
     }
@@ -118,6 +142,25 @@ const STAGE_DRAW = {
     D.eixampleFacade(g, -10, 18, 170, 210, '#d9c3a0', '#3d6b4a', r);
     D.eixampleFacade(g, 160, 6, 160, 222, '#c9a888', '#7a4a2a', r);
     D.eixampleFacade(g, 320, 22, 170, 206, '#e0cfae', '#3d6b4a', r);
+    // Última luz de la tarde, sombra diagonal de las casas de enfrente.
+    const dusk = g.createLinearGradient(0, 0, 0, 198);
+    dusk.addColorStop(0, '#fe9c5133'); dusk.addColorStop(1, '#27184aaa');
+    D.rect(g, dusk, 0, 0, 480, 198);
+    g.fillStyle = '#25153e55'; g.beginPath(); g.moveTo(0, 52); g.lineTo(225, 194);
+    g.lineTo(0, 194); g.fill();
+    // Guirnalda con bombillas y casquillos.
+    for (let i = 0; i < 3; i++) {
+      const x = i * 160, y = 82 + (i % 2) * 10;
+      g.strokeStyle = '#211829'; g.lineWidth = 1.3; g.beginPath();
+      g.moveTo(x, y); g.quadraticCurveTo(x + 80, 137, x + 160, 174 - y); g.stroke();
+      for (let j = 1; j < 10; j++) {
+        const u = j / 10, bx = x + 160 * u;
+        const by = y * (1 - u) ** 2 + 274 * u * (1 - u) + (174 - y) * u ** 2;
+        D.rect(g, '#26182f', bx - 1, by, 2, 4);
+        S2.glow(g, bx, by + 5, 11, '#ffaf45', 0.55);
+        g.fillStyle = '#fff6b8'; g.beginPath(); g.arc(bx, by + 5, 1.65, 0, Math.PI * 2); g.fill();
+      }
+    }
     // bajos: persianas de tienda con grafitis
     for (const [x, w, c] of [[0, 150, '#7a7a80'], [170, 130, '#6a6a72'], [330, 150, '#7a7a80']]) {
       D.rect(g, '#2a2228', x - 4, 192, w + 8, 36);
@@ -127,12 +170,28 @@ const STAGE_DRAW = {
     D.text(g, 'MTHRS', 75, 212, 16, '#ff3d7f', { stroke: '#1a0a1a', lw: 3 });
     D.text(g, 'XOSKI', 235, 210, 13, '#3df2ff', { stroke: '#0a1a2a', lw: 3 });
     D.text(g, 'EL MIRA', 405, 213, 12, '#ffd000', { stroke: '#2a1a00', lw: 3 });
+    for (const x of [0, 170, 330]) {
+      const w = x === 170 ? 130 : 150;
+      D.rect(g, '#21172e', x, 186, w, 9);
+      for (let i = 0; i < w; i += 10) {
+        D.rect(g, i % 20 ? '#8f3442' : '#f5cb91', x + i, 186, 10, 6);
+        D.rect(g, '#29183155', x + i, 190, 10, 3);
+      }
+      const shutter = g.createLinearGradient(x, 195, x, 228);
+      shutter.addColorStop(0, '#160f23c9'); shutter.addColorStop(0.45, '#160f231a'); shutter.addColorStop(1, '#160f2388');
+      D.rect(g, shutter, x, 195, w, 33);
+    }
     // contenedor verde
     D.rect(g, '#2f6a3a', 300, 206, 26, 22); D.rect(g, '#244f2c', 298, 204, 30, 4);
     D.lamp(g, 160, 228, 70); D.lamp(g, 470, 228, 70);
     D.rect(g, '#555', 0, 226, GAME.W, 3);      // bordillo
     D.panot(g, 229);
     D.floorLines(g, 229);
+    for (const x of [171, 479]) {
+      S2.glow(g, x, 163, 38, '#ffb248', 0.62);
+      D.rect(g, '#fffaca', x - 3, 162, 6, 1.5);
+    }
+    D.rect(g, '#28193440', 0, 229, GAME.W, 41);
   },
 
   terraza(g) {
@@ -345,6 +404,22 @@ function buildStageCanvas(id) {
   const g = c.getContext('2d');
   g.scale(GAME.RES, GAME.RES);
   (STAGE_DRAW[id] || STAGE_DRAW.calle)(g);
+  // Textura e iluminación del suelo precalculadas al cargar cada mundo.
+  const L = FX.look(id), wet = L.refl >= 0.15, rnd = seeded(813);
+  const floor = g.createLinearGradient(0, 225, 0, 270);
+  floor.addColorStop(0, '#130a2600'); floor.addColorStop(0.13, '#130a2655');
+  floor.addColorStop(0.42, rgba(L.rim, 0.14)); floor.addColorStop(1, '#0f0b2b66');
+  D.rect(g, floor, 0, 225, 480, 45);
+  S2.grain(g, 0, 229, 480, 41, 950, rnd, ['#13082335', '#ffedca38'], 0.7);
+  if (wet) {
+    for (let i = 0; i < 6; i++) {
+      const x = 28 + i * 86, col = i % 2 ? L.rim : L.rim2 || L.rim;
+      for (let j = 0; j < 46; j++) {
+        const y = rnd() * 40, dx = (rnd() - 0.5) * (y + 22);
+        D.rect(g, rgba(col, rnd() * 0.28), x + dx, 229 + y, 1 + rnd() * 11, 0.6);
+      }
+    }
+  }
   return c;
 }
 
@@ -435,7 +510,7 @@ function drawStage(ctx, id, clock, hype) {
 
 // ---------- Vida en el escenario: público, transeúntes y pájaros ----------
 const STAGE_LIFE = {
-  calle:     { crowd: [[22, '#c0392b', '#2c3e50'], [38, '#f1c40f', '#34495e'], [444, '#16a085', '#222'], [460, '#8e44ad', '#2c3e50']], walkers: 2, walkY: 214, birds: 0 },
+  calle:     { crowd: [[22, '#c0392b', '#2c3e50'], [38, '#f1c40f', '#34495e'], [444, '#16a085', '#222'], [460, '#8e44ad', '#2c3e50']], walkers: 2, walkY: 231, birds: 0 },
   terraza:   { crowd: [[448, '#e67e22', '#2c3e50'], [464, '#ecf0f1', '#555']], walkers: 1, walkY: 212, birds: 0 },
   parque:    { crowd: [[24, '#27ae60', '#333'], [456, '#2980b9', '#222']], walkers: 1, walkY: 206, birds: 3 },
   piramides: { crowd: [[20, '#d35400', '#2c3e50'], [36, '#7f8c8d', '#222'], [448, '#c0392b', '#333'], [464, '#f39c12', '#2c3e50']], walkers: 2, walkY: 206, birds: 4 },
@@ -451,9 +526,14 @@ function drawBystander(ctx, x, y, top, pants, t, cheer, seed, scale = 1) {
   const bob = cheer ? Math.abs(Math.sin(t * 0.25 + seed)) * 4 : Math.sin(t * 0.05 + seed) * 0.6;
   const skin = ['#e8c09a', '#c99470', '#a07050', '#f0d0b0'][seed % 4];
   const hair = ['#2a1a10', '#111', '#8a5a2a', '#c08030'][(seed >> 1) % 4];
-  ctx.save(); ctx.translate(x, y - bob); ctx.scale(scale, scale);
+  ctx.save();
+  ctx.fillStyle = '#100a215e'; ctx.beginPath(); ctx.ellipse(x + 3, y, 10, 1.8, -0.07, 0, Math.PI * 2); ctx.fill();
+  ctx.translate(x, y - bob); ctx.scale(scale, scale);
   ctx.fillStyle = pants; ctx.fillRect(-4, -12, 3, 12); ctx.fillRect(1, -12, 3, 12);
   ctx.fillStyle = top; ctx.fillRect(-5, -26, 10, 15);
+  ctx.fillStyle = '#100e284f'; ctx.fillRect(2, -25, 3, 14);
+  ctx.fillStyle = '#fff6db99'; ctx.fillRect(-3, -21, 6, 1);
+  ctx.fillStyle = '#151125'; ctx.fillRect(-5, -2, 4, 2); ctx.fillRect(1, -2, 4, 2);
   // brazos: arriba si animan
   ctx.strokeStyle = top; ctx.lineWidth = 3; ctx.lineCap = 'round';
   const wave = Math.sin(t * 0.3 + seed) * 3;
@@ -464,6 +544,13 @@ function drawBystander(ctx, x, y, top, pants, t, cheer, seed, scale = 1) {
   }
   ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(0, -31, 5, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = hair; ctx.beginPath(); ctx.arc(0, -33, 5, Math.PI, Math.PI * 2); ctx.fill();
+  ctx.fillRect(-5, -33, 1.5, 3);
+  ctx.fillStyle = '#231728';
+  for (const dx of [-2, 2]) ctx.fillRect(dx - 0.6, -32, 1.3, 1.7);
+  ctx.fillRect(-1.3, -28.8, 2.6, cheer ? 1.8 : 0.65);
+  if (seed % 2) {
+    ctx.fillStyle = top; ctx.fillRect(-5, -36, 10, 2.5); ctx.fillRect(-5, -34, 12, 1.3);
+  }
   ctx.restore();
 }
 
@@ -480,6 +567,9 @@ function drawStageLife(ctx, id, t, hype) {
     ctx.fillRect(-3 + step, -12, 3, 12); ctx.fillRect(0 - step, -12, 3, 12);
     ctx.fillStyle = ['#c0392b', '#2980b9', '#d35400'][i % 3]; ctx.fillRect(-5, -26, 10, 15);
     ctx.fillStyle = '#d8a888'; ctx.beginPath(); ctx.arc(0, -31, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#21172a'; ctx.beginPath(); ctx.arc(0, -32, 5, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.fillRect(2, -31, 1.2, 1.5);
+    ctx.fillStyle = '#130a265e'; ctx.beginPath(); ctx.ellipse(0, 0, 9, 2, 0, 0, Math.PI * 2); ctx.fill();
     if (i % 2 === 0) { ctx.fillStyle = '#111'; ctx.fillRect(3, -24, 2, 7); }   // mirando el móvil
     ctx.restore();
   }

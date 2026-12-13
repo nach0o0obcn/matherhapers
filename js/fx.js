@@ -50,12 +50,53 @@ const FX = {
     }
   },
 
+  // Máscara pequeña reutilizable. Se proyecta la postura entera sin sumar
+  // oscuridad en los cruces de brazos y piernas.
+  cast(ctx, f, lift) {
+    if (!this._cast) {
+      this._cast = document.createElement('canvas');
+      this._cast.width = 288; this._cast.height = 256;
+    }
+    const a = this._cast.getContext('2d'), p = getPose(f, Game.clock);
+    const w = f.def.build.w, h = f.def.build.h;
+    a.setTransform(2 * w, 0, 0, 2 * h, 144, 230);
+    a.clearRect(-85, -130, 170, 150);
+    a.lineCap = a.lineJoin = 'round';
+    a.strokeStyle = a.fillStyle = '#100d22';
+    const line = (size, from, mid, to) => {
+      a.lineWidth = size;
+      a.beginPath(); a.moveTo(...from); a.lineTo(...mid); a.lineTo(...to); a.stroke();
+    };
+    line(23, p.hip, p.sh, p.hd);
+    for (const key of ['b', 'f']) {
+      const ft = p[key + 'f'];
+      line(10, p.hip, p[key + 'k'], ft);
+      line(7, ft, ft, [ft[0] + 7, ft[1]]);
+      line(8, p.sh, p[key + 'e'], p[key + 'h']);
+    }
+    a.beginPath(); a.ellipse(p.hd[0], p.hd[1] - 11, 17, 21, 0, 0, Math.PI * 2); a.fill();
+    ctx.save();
+    const slope = LIGHT.rim2 ? 0.32 : 0.58;
+    ctx.translate(f.x + lift * slope, GAME.GROUND + 1 - lift * 0.16);
+    ctx.transform(f.facing, 0, -slope, 0.16, 0, 0);
+    ctx.globalAlpha = (LIGHT.rim2 ? 0.48 : 0.39) * Math.max(0.25, 1 - lift / 100);
+    ctx.drawImage(this._cast, -72, -115, 144, 128);
+    ctx.restore();
+    if (lift < 3) {
+      ctx.fillStyle = '#100a1a99';
+      for (const ft of [p.ff, p.bf]) if (ft[1] > -4) {
+        ctx.beginPath(); ctx.ellipse(f.x + (ft[0] + 2) * w * f.facing, GAME.GROUND + 1, 8 * w, 1.65, 0, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  },
+
   // ---------- Sombras suaves ----------
   shadow(ctx, f) {
     if (f.hidden) return;
     const G = GAME.GROUND;
     const lift = Math.max(0, G - f.y);
     const k = Math.max(0.35, 1 - lift / 110);
+    if (this.q > 0) this.cast(ctx, f, lift);
     const lying = f.state === 'ko' || f.state === 'down';
     const r = (16 * f.def.build.w + (lying ? 16 : 0)) * (0.7 + k * 0.3);
     ctx.save();
@@ -95,6 +136,10 @@ const FX = {
     g = ctx.createLinearGradient(0, G, 0, H);
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.32)');
     ctx.fillStyle = g; ctx.fillRect(0, G, W, H - G);
+    // Separación entre el decorado y el plano de lucha.
+    g = ctx.createLinearGradient(0, G - 150, 0, G);
+    g.addColorStop(0, '#170f3200'); g.addColorStop(0.86, '#130d324d'); g.addColorStop(1, '#120f2900');
+    ctx.fillStyle = g; ctx.fillRect(0, G - 150, W, 150);
     // brillo de luces de neón en el suelo mojado
     if (L.refl >= 0.15) {
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -154,8 +199,8 @@ const FX = {
         const k = L.bloom * (1 + Math.min(1, hype / 60) * 0.6);
         ctx.imageSmoothingEnabled = true;
         ctx.globalCompositeOperation = 'screen';
-        ctx.globalAlpha = Math.min(1, k * 1.6); ctx.drawImage(s3, 0, 0, W, Hh);
-        ctx.globalAlpha = Math.min(1, k * 0.9); ctx.drawImage(s2, 0, 0, W, Hh);
+        ctx.globalAlpha = Math.min(1, k * 1.12); ctx.drawImage(s3, 0, 0, W, Hh);
+        ctx.globalAlpha = Math.min(1, k * 0.68); ctx.drawImage(s2, 0, 0, W, Hh);
       } catch (e) { this.q = Math.min(this.q, 0); }
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     }

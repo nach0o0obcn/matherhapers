@@ -28,6 +28,8 @@ const UI = {
     // primer toque: activa el audio
     const unlock = () => { Sfx.unlock(); if (!Music.song) Music.play(Game.running ? Game.stageId : '_menu'); };
     window.addEventListener('pointerdown', unlock);
+    window.addEventListener('touchend', unlock, { passive: true });
+    window.addEventListener('click', unlock, true);
     window.addEventListener('keydown', unlock);
 
     document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { this.setMode(b.dataset.mode); Sfx.confirm(); this.show('title'); });

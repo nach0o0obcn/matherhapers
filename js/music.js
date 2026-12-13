@@ -58,7 +58,7 @@ const midiHz = n => 440 * Math.pow(2, (n - 69) / 12);
 
 const Music = {
   on: (() => { try { return localStorage.getItem('mh_music') !== '0'; } catch (e) { return true; } })(),
-  vol: 0.38,
+  vol: 0.53,
   heat: 0,            // 0..1: más capas y filtro abierto en el asalto decisivo, poca vida o súper
   song: null, timer: null, step: 0, nextT: 0, ducked: false, built: false,
 
@@ -136,14 +136,14 @@ const Music = {
     this.song = this._compose(id, cfg);
     this.step = 0; this.nextT = now + (mixing ? 0.35 : 0.1);
     this._lastAcid = 0;
-    // entrada con filtro: arranca apagado y se abre en 4 compases
+    // Entrada breve, con medios audibles desde el primer toque
     const bar = this.song.sd * 16;
     const f = this.djLP.frequency;
-    f.cancelScheduledValues(now); f.setValueAtTime(Math.max(380, f.value), now);
-    f.exponentialRampToValueAtTime(380, now + 0.3);
-    f.exponentialRampToValueAtTime(20000, this.nextT + bar * 4);
+    f.cancelScheduledValues(now); f.setValueAtTime(Math.max(2600, f.value), now);
+    f.exponentialRampToValueAtTime(2600, now + 0.12);
+    f.exponentialRampToValueAtTime(this.ducked ? 700 : 20000, this.nextT + bar);
     this.djHP.frequency.cancelScheduledValues(now); this.djHP.frequency.setValueAtTime(20, now);
-    this._gain(this.ducked ? this.vol * 0.45 : this.vol, 0.4);
+    this._gain(this.ducked ? this.vol * 0.45 : this.vol, 0.14);
     this.timer = setInterval(() => this._tick(), 25);
   },
   _gain(v, time) {
@@ -246,8 +246,8 @@ const Music = {
     const deg = S.prog[bar % S.prog.length];
     const n = S.note;
     const gap = build && bar === 43 && st >= 12;          // silencio justo antes del drop
-    const kickOn = !brk && !gap && !(chill && bar < 2);
-    const bassOn = !(first && intro && bar < 4) && !brk && !gap && !(build && bar >= 42);
+    const kickOn = !brk && !gap;
+    const bassOn = !brk && !gap && !(build && bar >= 42);
     const leadOn = (grooveB || drop || (brk && bar >= 34) || (heat > 0.45 && !intro)) && !gap;
 
     // ---- DJ: filtros en las secciones ----
@@ -266,7 +266,7 @@ const Music = {
       this.kick(tg, G.kick, 0.85); this._duck(tg, sd * 4);
       if (G.kick === 'rumble') { this.rumble(tg + sd * 2, n(0, -2), 1); this.rumble(tg + sd * 3, n(0, -2), 0.6); }
     }
-    const clapOn = !intro || bar >= 4;
+    const clapOn = !intro || bar >= 1;
     if (clapOn && !gap && (st === 4 || st === 12) && !(brk && bar < 36)) {
       if (G.clap === 'clap') this.clap(t, 0.55); else if (G.clap === 'snare') this.snare(t, 0.5); else this.rim(t, 0.6, 0.1);
     }
@@ -307,6 +307,12 @@ const Music = {
       }
     }
 
+    // Motivo de entrada en un registro audible en altavoces pequeños.
+    if (first && bar < 4 && [0, 3, 6, 10, 14].includes(st)) {
+      const chord = S.chord(deg);
+      const note = st === 0 ? 0 : st === 6 ? 2 : 1;
+      this.pluck(t, midiHz(chord[note] + 24), sd * 2.4, st === 0 ? 0.12 : 0.085);
+    }
     // ---- melodía, voces, acordes ----
     const L = S.lead[(bar % 2) * 16 + st];
     if (leadOn && L.on && G.lead) {
@@ -321,7 +327,7 @@ const Music = {
     // en el tech house sale una voz cortada de vez en cuando aunque no toque la melodía
     if (G.lead === 'chop' && !leadOn && (grooveA || outro) && bar % 4 === 3 && st === 14 && !gap) this.chop(t, midiHz(n(0, 1)), sd * 2, 'o', 'a', 0.08);
     // pad en el parón (y de fondo en el melódico y el menú)
-    if (st === 0 && (brk || (G.lead === 'arp' && (drop || grooveB)) || (chill && bar >= 4 && bar % 2 === 0))) this.pad(t, S.chord(deg).map(x => midiHz(x + 12)), sd * (chill ? 32 : 16), brk ? 0.2 : 0.08);
+    if (st === 0 && (brk || (G.lead === 'arp' && (drop || grooveB)) || (chill && bar % 2 === 0))) this.pad(t, S.chord(deg).map(x => midiHz(x + 12)), sd * (chill ? 32 : 16), brk ? 0.2 : 0.08);
   },
 
   // ---------- ayudas ----------
