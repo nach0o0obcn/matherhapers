@@ -208,3 +208,12 @@ De pie, mantén la dirección hacia el rival y pulsa **P en móvil, J o Z en tec
 - Los 20 escenarios ganan textura de suelo y contraste. Los suelos mojados reflejan luces fragmentadas. El Callejón suma guirnaldas, toldos, sombra de edificios y luz de atardecer. Los balcones del Eixample tienen macetas y sombras. El público tiene caras, detalles de ropa y sombras.
 - La música empieza tras una interacción con la página si está activada. El bombo y el bajo entran desde el inicio, acompañados por un motivo de cuatro compases. El filtro se abre antes y sube el nivel de la música de 0,38 a 0,53 antes del compresor y del limitador. Se respeta el silencio elegido en el menú y la pausa.
 - Pruebas en Edge a 660×300, 812×375 y 1280×720. Se midió la salida de música del menú y del Callejón, separada de los efectos. También se comprobó el silencio, la carga de los 20 fondos y la recarga sin conexión. Pendientes la escucha en altavoces reales y la medición de fluidez en móviles físicos.
+
+## 20. v0.14.0 — Mateo y Gala
+
+- El selector tiene dos filas de siete casillas para 13 personajes y la opción aleatoria. Los dos recortes WebP de 256 px se incluyen en la caché sin conexión.
+- Mateo, hijo de Alex, tiene los atributos más altos, dos ataques por salto, el golpe Trueno y el proyectil Eco azul. Su Súper Grito emite ondas azules.
+- Gala tiene el golpe Pirueta y el proyectil Chispa rosa. Su Súper Abrazo la acerca al rival y desata una lluvia de corazones.
+- Con cuatro puntos de racha, ★ o L activa el súper. Ambos hacen un único impacto del 80 % de la vida máxima rival, redondeado al entero más próximo, sin multiplicadores de fuerza. Si al rival le queda menos, hay K.O. Se conserva la invulnerabilidad al levantarse.
+- Cuando participa uno de los dos peques, Nacho usa Onda Naranja y Javi Fiesta Sorpresa. En los demás combates se conservan sus secretos habituales.
+- Pruebas locales con 220 combates y 0 errores. En Edge se comprobaron 104 casos de daño por resolución (ambos poderes, 13 rivales, ambos lados y dos niveles de vida) a 660×300, 812×375 y 1280×720. Se verificaron también los retratos sin conexión, el teclado y el táctil simulado. Falta medir el rendimiento en teléfonos reales.

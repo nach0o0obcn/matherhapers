@@ -181,7 +181,7 @@ const UI = {
       `<span>FUERZA</span>${bar(c.stats.power / 1.4)}` +
       `<span>SALTO</span>${bar(c.stats.jump / 1.3)}` +
       `<span>VIDA</span>${bar(c.stats.health / 130)}`;
-    $('pv-special').textContent = 'Especial: ' + c.special.name;
+    $('pv-special').textContent = c.junior ? c.superName + ' · 80 %' : 'Especial: ' + c.special.name;
     const move = SIGNATURES[c.id];
     const button = this.mode === 'mobile' ? 'P' : 'J';
     $('pv-move').textContent = move ? 'Adelante + ' + button + ' · ' + move.name : '';
@@ -334,7 +334,7 @@ const UI = {
     if (!this.current && !pauseOpen) return;
     const k = e.code;
     if (this.current === 'select' && !pauseOpen) {
-      const cols = 6, total = CHARACTERS.length + 1; // + aleatorio
+      const cols = 7, total = CHARACTERS.length + 1; // + aleatorio
       let idx = this.sel.cursor === -1 ? CHARACTERS.length : this.sel.cursor;
       const moves = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1, ArrowUp: -cols, KeyW: -cols, ArrowDown: cols, KeyS: cols };
       if (moves[k] !== undefined) {

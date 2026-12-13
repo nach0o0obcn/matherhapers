@@ -14,7 +14,7 @@ function superHit(game, att, def, dmg, o = {}) {
     hitstun: o.hitstun ?? 14, blockstun: 10, push: o.push ?? 1.5, knockdown: !!o.knockdown,
   };
   const hb = def.hurtbox();
-  return game.resolveHit(att, def, a, Math.round(dmg * att.def.stats.power), o.x ?? def.x, o.y ?? hb.y + hb.h * 0.4);
+  return game.resolveHit(att, def, a, Math.round(o.maxFraction ? def.maxHp * o.maxFraction : dmg * att.def.stats.power), o.x ?? def.x, o.y ?? hb.y + hb.h * 0.4);
 }
 
 function boxHits(def, x, y, w, h) {
@@ -51,7 +51,98 @@ function speech(ctx, x, y, text) {
   ctx.fillText(text, bx + 6, y - 8);
 }
 
+// Corazones de Gala dibujados a mano en el lienzo.
+function drawHeart(ctx, x, y, size, angle) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(angle); ctx.scale(size, size);
+  ctx.beginPath(); ctx.moveTo(0, 0.9);
+  ctx.bezierCurveTo(-1.9, -0.3, -0.6, -1.5, 0, -0.6);
+  ctx.bezierCurveTo(0.6, -1.5, 1.9, -0.3, 0, 0.9);
+  ctx.fillStyle = '#ff398a'; ctx.fill(); ctx.strokeStyle = '#fff2db'; ctx.lineWidth = 0.12; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-0.45, -0.46, 0.15, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+// Un único impacto. La fuerza y los contraataques no multiplican el porcentaje.
+function familySuper(game, f, opp, hug, junior) {
+  const dir = f.facing, start = f.x;
+  const impact = hug ? 48 : 36;
+  const color = f.def.aura;
+  let x, y;
+  return {
+    dur: impact + 38, freezeOpp: true,
+    update(t) {
+      f.superPose = t < 12 ? 'windup' : hug ? 'abrazo' : 'grito';
+      if (t === 12) {
+        f.say(null, impact);
+        if (hug) [523, 659, 784, 1047].forEach((hz, i) => Sfx._tone(hz, hz, 0.28, 0.14, 'sine', i * 0.1));
+        else {
+          Sfx._tone(285, 960, 0.5, 0.18, 'triangle');
+          Sfx._tone(430, 1440, 0.45, 0.09, 'sine');
+        }
+      }
+      if (hug && t >= 12 && t <= 38) {
+        const k = (t - 12) / 26;
+        f.x = start + (opp.x - dir * 36 - start) * k * k * (3 - 2 * k);
+        f.x = Math.max(26, Math.min(GAME.W - 26, f.x));
+      }
+      if (t === impact) {
+        this.freezeOpp = false;
+        x = opp.x; y = opp.y - 44 * opp.def.build.h;
+        // La invulnerabilidad de levantarse se conserva mientras dura la escena.
+        const hit = superHit(game, f, opp, 34, { maxFraction: junior ? GAME.FAMILY_DAMAGE : 0, knockdown: true, strong: true, x, y });
+        if (hit) {
+          game.flash = 3; game.shake = 9;
+          game.burst(x, y, color, 18, true);
+          if (junior) game.popup('−80 %', Math.max(42, Math.min(438, x)), y - 51, color);
+        }
+      }
+      if (t === impact + 12) f.superPose = 'win';
+    },
+    draw(ctx, clock, t) {
+      if (t < 12) return;
+      ctx.save();
+      const elapsed = t - impact;
+      const cy = f.y - 58 * f.def.build.h;
+      if (elapsed < 0 && hug) {
+        for (let i = 0; i < 6; i++) {
+          const a = i * Math.PI / 3 + t * 0.09;
+          drawHeart(ctx, f.x + Math.cos(a) * 32, cy + Math.sin(a) * 43, 4.5, Math.sin(a) * 0.3);
+        }
+      } else if (elapsed < 0) {
+        const reach = Math.abs(opp.x - f.x);
+        ctx.translate(f.x + 10 * dir, cy); ctx.scale(dir, 1);
+        for (let i = 0; i < 5; i++) {
+          const k = (t - 12 - i * 3) / (impact - 12);
+          if (k < 0) continue;
+          const radius = 9 + k * reach;
+          ctx.beginPath(); ctx.ellipse(0, 0, radius, 10 + k * 65, 0, -1.1, 1.1);
+          ctx.strokeStyle = color; ctx.lineWidth = 6; ctx.stroke();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+        }
+      } else {
+        const k = elapsed / 38;
+        ctx.globalAlpha = 1 - k;
+        for (let i = 0; i < 14; i++) {
+          const a = i * Math.PI / 7, r = (i % 2 ? 80 : 56) * Math.sqrt(k);
+          const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r - k * 24;
+          if (hug) drawHeart(ctx, px, py, 5 + i % 4, a * 0.3 - 1);
+          else {
+            ctx.strokeStyle = i % 2 ? color : '#fff'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(a) * 16, py + Math.sin(a) * 16); ctx.stroke();
+          }
+        }
+      }
+      ctx.restore();
+    },
+  };
+}
+
 const SUPERS = {
+  grito(game, f, opp) { return familySuper(game, f, opp, false, true); },
+  abrazo(game, f, opp) { return familySuper(game, f, opp, true, true); },
+  onda(game, f, opp) { return familySuper(game, f, opp, false, false); },
+  fiesta(game, f, opp) { return familySuper(game, f, opp, true, false); },
+
   // ---------- NACHO: ATAQUE PENE ----------
   pene(game, f, opp) {
     let len = 0;

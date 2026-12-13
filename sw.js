@@ -1,6 +1,6 @@
 // Service worker: guarda el juego para jugar sin conexión.
 // Al publicar una versión nueva, cambia CACHE para que todos la reciban.
-const CACHE = 'matherhapers-v0.13.0';
+const CACHE = 'matherhapers-v0.14.0';
 const FILES = [
   './', 'index.html', 'css/style.css', 'manifest.webmanifest',
   'js/config.js', 'js/input.js', 'js/audio.js', 'js/music.js', 'js/fx.js', 'js/render.js',
@@ -8,7 +8,7 @@ const FILES = [
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   ...['nacho','nacho2','nacho_alt','javi','javi_laugh','javi_alt','alex','alex_laugh','victor','victor_laugh',
     'marc','marc_laugh','laio','laio_laugh','laio_alt','david','david_laugh','david_alt','eduardo','eduardo2',
-    'elias','elias_alt','oscar','oscar_laugh','lacoma'].map(n => `img/caras/${n}.webp`),
+    'elias','elias_alt','oscar','oscar_laugh','lacoma','mateo','gala'].map(n => `img/caras/${n}.webp`),
 ];
 
 self.addEventListener('install', e => {

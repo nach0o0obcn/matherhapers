@@ -5,7 +5,7 @@
 
 const GAME = {
   name: 'MATHERHAPERS',
-  version: '0.13.0',
+  version: '0.14.0',
   W: 480,            // coordenadas lógicas del mundo
   H: 270,
   VH: 270,           // alto visible (en móviles alargados se recorta cielo para llenar la pantalla)
@@ -16,6 +16,7 @@ const GAME = {
   ROUND_TIME: 60,
   ROUNDS_TO_WIN: 2,
   GRAVITY: 0.34,
+  FAMILY_DAMAGE: 0.8, // fracción de la vida máxima del rival
   METER_MAX: 4,          // golpes seguidos sin recibir daño para transformarse
   POWER_TIME: 20 * 60,   // frames que dura la transformación si no usas el ataque secreto
   WINS_PER_UNLOCK: 2,    // victorias necesarias para desbloquear el siguiente mundo
@@ -120,11 +121,29 @@ const CHARACTERS = [
     special: { name: 'Destello', color: '#fff6a0', core: '#ffffff', speed: 5.0, dmg: 10 },
     super: 'sonrisa', superName: 'SONRISA DESLUMBRANTE', aura: '#fff27a',
   },
+  {
+    id: 'mateo', name: 'MATEO', face: 'mateo', junior: true, desc: 'Hijo de Alex · Puede atacar dos veces en el aire',
+    stats: { speed: 1.24, power: 1.22, jump: 1.16, health: 120 },
+    build: { w: 0.9, h: 0.91 }, tie: 'bow',
+    colors: { skin: '#e5ad80', jacket: '#0864ad', shirt: '#fffce1', tie: '#ffba22', pants: '#123064', shoes: '#1b2141' },
+    special: { name: 'Eco azul', color: '#18e4ff', core: '#fff6a3', speed: 6.2, dmg: 13 },
+    super: 'grito', superName: 'SÚPER GRITO', aura: '#2edefc',
+  },
+  {
+    id: 'gala', name: 'GALA', face: 'gala', junior: true, desc: 'Un abrazo que hace temblar Barcelona',
+    stats: { speed: 1.16, power: 1.12, jump: 1.1, health: 110 },
+    build: { w: 0.9, h: 0.9 }, tie: 'bow',
+    colors: { skin: '#f0b18c', jacket: '#af277d', shirt: '#fff1db', tie: '#ffe479', pants: '#52276e', shoes: '#371848' },
+    special: { name: 'Chispa rosa', color: '#ff56af', core: '#ffeff9', speed: 5.3, dmg: 11 },
+    super: 'abrazo', superName: 'SÚPER ABRAZO', aura: '#ff58ab',
+  },
 ];
 
 // Golpe propio de pie. step = avance total durante la preparación.
 // lift marca la altura de la mano al impactar y arc la curva del golpe.
 const SIGNATURES = {
+  mateo:   { name: 'Trueno', startup: 5, recovery: 11, reach: 28, step: 10, lift: 54, arc: 14, dmg: 10, push: 4.6 },
+  gala:    { name: 'Pirueta', startup: 7, recovery: 13, reach: 26, step: 9, lift: 51, arc: -11, dmg: 9, push: 3.8 },
   nacho:   { name: 'Barbazo',       startup: 9,  recovery: 16, reach: 25, step: 7,  lift: 56, arc: 12,  dmg: 10, push: 4.2 },
   javi:    { name: 'El portazo',    startup: 11, recovery: 18, reach: 30, step: 3,  lift: 46, arc: -13, dmg: 11, push: 5.6 },
   alex:    { name: 'Rayo Murgia',   startup: 6,  recovery: 11, reach: 27, step: 6,  lift: 49, arc: 2,   dmg: 7,  push: 2.4 },
@@ -142,6 +161,8 @@ const SIGNATURES = {
 // style: 'suit' (traje) | 'tshirt' (camiseta) | 'hoodie' (sudadera) | 'chandal' | 'stripes' (camiseta a rayas)
 // jacket = color principal de la prenda de arriba, stripe = rayas / detalles
 const STREET_OUTFITS = {
+  mateo:   { style: 'chandal', colors: { jacket: '#104a92', pants: '#082554', stripe: '#ffe251', shoes: '#fcf2ce' } },
+  gala:    { style: 'hoodie', colors: { jacket: '#ec5389', pants: '#49236a', stripe: '#ffdc89', shoes: '#fff1df' } },
   nacho:   { style: 'chandal', colors: { jacket: '#151515', pants: '#151515', stripe: '#e07a1f', shoes: '#f2f2f2' } },
   javi:    { style: 'hoodie',  colors: { jacket: '#6b6f78', pants: '#2b3a5a', stripe: '#ffffff', shoes: '#e8e8e8' } },
   alex:    { style: 'tshirt',  colors: { jacket: '#f4f4f4', pants: '#3a5a8a', shoes: '#f0f0f0' } },
@@ -211,6 +232,8 @@ while (STAGES.length < 20) STAGES.push({ id: 'tbd' + STAGES.length, name: '???',
 // top = punto más alto del pelo, skin = color de piel (párpados, cuello, mejillas).
 // shades = gafas de sol (no parpadea) · glasses = gafas normales · noJaw = no abre la boca (puro)
 const FACE_RIG = {
+  mateo: { eyes: [[0.402, 0.46], [0.6, 0.46]], mouth: [0.5, 0.66], mw: 0.17, chin: [0.5, 0.773], top: 0.03, skin: '#db9f77' },
+  gala: { eyes: [[0.407, 0.46], [0.617, 0.46]], mouth: [0.488, 0.655], mw: 0.18, chin: [0.45, 0.766], top: 0.085, skin: '#d48769' },
   nacho:       { eyes: [[0.384, 0.46], [0.588, 0.46]], mouth: [0.482, 0.636], mw: 0.139, chin: [0.487, 0.833], top: 0.141, skin: '#b05f64', shades: 1 },
   nacho2:      { eyes: [[0.517, 0.46], [0.68, 0.46]], mouth: [0.528, 0.677], mw: 0.125, chin: [0.532, 0.855], top: 0.176, skin: '#ab6058', noJaw: 1 },
   nacho_alt:   { eyes: [[0.578, 0.46], [0.685, 0.46]], mouth: [0.551, 0.611], mw: 0.087, chin: [0.481, 0.737], top: 0, skin: '#ae5f4d', shades: 1 },

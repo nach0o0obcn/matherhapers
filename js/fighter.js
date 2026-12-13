@@ -47,7 +47,7 @@ class Fighter {
     this.state = 'idle'; this.t = 0;
     this.attack = null; this.attackHit = false;
     this.stun = 0; this.hitstop = 0; this.flash = 0; this.invuln = 0;
-    this.projCooldown = 0; this.airAttackUsed = false;
+    this.projCooldown = 0; this.airAttacks = 0;
     this.holdBack = false; this.holdDown = false;
     this.combo = 0;
     this.meter = 0; this.powered = false; this.powerTimer = 0;
@@ -197,7 +197,7 @@ class Fighter {
           this.vy = -JUMP_VY * this.def.stats.jump;
           this.vx = dir * JUMP_VX * (0.8 + 0.2 * this.def.stats.speed);
           this.y -= 1;
-          this.airAttackUsed = false;
+          this.airAttacks = 0;
           this.setState('jump');
           Sfx.jump();
           break;
@@ -210,9 +210,9 @@ class Fighter {
         break;
       }
       case 'jump':
-        if (canAct && !this.airAttackUsed) {
-          if (inp.consume('kick')) { this.airAttackUsed = true; this.startAttack('jkick'); }
-          else if (inp.consume('punch')) { this.airAttackUsed = true; this.startAttack('jpunch'); }
+        if (canAct && this.airAttacks < (this.def.id === 'mateo' ? 2 : 1)) {
+          if (inp.consume('kick')) { this.airAttacks++; this.startAttack('jkick'); }
+          else if (inp.consume('punch')) { this.airAttacks++; this.startAttack('jpunch'); }
         }
         break;
       case 'attack': {

@@ -25,6 +25,8 @@ const BASE = {
 };
 const mod = (base, over) => Object.assign({}, BASE[base], over);
 const POSE = Object.assign({}, BASE, {
+  grito: mod('idle', { sh: [6,-54], hd: [11,-65], fe: [-6,-43], fh: [-16,-47], be: [9,-41], bh: [18,-44], ff: [16,0], bf: [-16,0] }),
+  abrazo: mod('idle', { sh: [5,-52], hd: [-4,-62], fe: [21,-38], fh: [39,-44], be: [19,-56], bh: [36,-52] }),
   punch:  mod('idle',   { sh: [5, -54], hd: [6, -63], fe: [14, -54], fh: [27, -56], be: [0, -46], bh: [4, -51] }),
   cpunch: mod('crouch', { fe: [16, -35], fh: [27, -37] }),
   jpunch: mod('jump',   { fe: [12, -45], fh: [23, -39] }),
@@ -266,6 +268,8 @@ function faceExpression(f, clock, portrait) {
     else if (laugh && (f.powered ? ph % 160 < 40 : ph > 290)) e.img = laugh;
   }
   if (isTalking(f, clock) && s !== 'ko') talk();
+  if (f.superPose === 'grito') e.open = 1;
+  if (f.superPose === 'abrazo') { e.brows = null; e.open = 0.1; }
   if (f.powered && !e.brows && s !== 'win' && e.img === d.face) e.brows = 'angry';
   if (!FACES[e.img]) e.img = d.face;
   return facePop(f, e, clock, '_face');
@@ -413,7 +417,7 @@ function drawFighter(ctx, f, clock, opts = {}) {
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 
   const lying = (f.state === 'down' || f.state === 'ko') && !f.air;
-  if (powered && !lying) drawAura(ctx, f, clock, def.aura);
+  if (powered && !lying && !opts.ghost && !opts.reflect) drawAura(ctx, f, clock, def.aura);
 
   // --- utilidades de "papel recortado": relleno plano + borde oscuro ---
   const OUT = c => (flash ? '#cfcfcf' : shade(c, -0.55));
@@ -609,7 +613,7 @@ function drawFighter(ctx, f, clock, opts = {}) {
   }
 
   // brazo delantero: detrás de la cabeza en guardia, delante al pegar o bloquear
-  const armOver = ['attack', 'super', 'win', 'blockstun'].includes(f.state) || (f.state === 'crouch' && f.holdBack);
+  const armOver = (f.superPose !== 'grito' && ['attack', 'super', 'win', 'blockstun'].includes(f.state)) || (f.state === 'crouch' && f.holdBack);
   if (!armOver) arm(sh, P('fe'), P('fh'), false);
 
   // cabeza grande de foto con cuello corto (estilo recortable)

@@ -51,6 +51,12 @@ const Game = {
   get canAct() { return this.phase === 'fight' && !this.cine; },
 
   start(def1, def2, difficulty, stageId) {
+    // En combates con peques, Nacho usa una onda de energía y Javi reparte corazones.
+    if (def1.junior || def2.junior) {
+      const family = d => d.id === 'nacho' ? { ...d, super: 'onda', superName: 'ONDA NARANJA' }
+        : d.id === 'javi' ? { ...d, super: 'fiesta', superName: 'FIESTA SORPRESA' } : d;
+      def1 = family(def1); def2 = family(def2);
+    }
     this.p1 = new Fighter(def1, 0);
     this.p2 = new Fighter(def2, 1);
     this.brain = new CpuBrain(difficulty);
@@ -125,6 +131,7 @@ const Game = {
 
   // ---------- Ataque secreto ----------
   startSuper(f) {
+    if (this.sup || this.cine) return;
     const make = SUPERS[f.def.super];
     if (!make) return;
     f.state = 'super'; f.t = 0; f.vx = 0; f.invuln = 9999; f.say(null, 50);
