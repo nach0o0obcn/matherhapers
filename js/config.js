@@ -5,7 +5,7 @@
 
 const GAME = {
   name: 'MATHERHAPERS',
-  version: '0.15.0',
+  version: '0.16.0',
   W: 480,            // coordenadas lógicas del mundo
   H: 270,
   VH: 270,           // alto visible (en móviles alargados se recorta cielo para llenar la pantalla)
@@ -16,6 +16,7 @@ const GAME = {
   ROUND_TIME: 60,
   ROUNDS_TO_WIN: 2,
   GRAVITY: 0.34,
+  CROWD_IDLE: 7 * 60, // tiempo sin contacto hasta los abucheos
   FAMILY_DAMAGE: 0.8, // fracción de la vida máxima del rival
   METER_MAX: 4,          // golpes seguidos sin recibir daño para transformarse
   POWER_TIME: 20 * 60,   // frames que dura la transformación si no usas el ataque secreto
@@ -212,17 +213,17 @@ const STAGES = [
   { id: 'snack',      name: 'EL SNACK',            place: 'Bocatas de madrugada',      unlocked: true },
   { id: 'discoteca',  name: 'LA DISCOTECA',        place: 'Cola y alfombra roja',      unlocked: true },
   { id: 'ciutadella', name: 'PARQUE DE LA CIUTADELLA', place: 'La cascada',            unlocked: true },
-  // se desbloquean ganando combates
-  { id: 'topxic',   name: 'EL TOPXIC',           place: 'Puerta del pub' },
-  { id: 'bolsa',    name: 'LA BOLSA',            place: 'Bar estilo Nueva York' },
-  { id: 'sagrada',  name: 'SAGRADA FAMÍLIA',     place: 'El parque de enfrente' },
-  { id: 'cine',     name: 'CINES DIAGONAL',      place: 'Avinguda Diagonal' },
-  { id: 'espanyol', name: 'EL CAMPO',            place: 'Estadio perico' },
-  { id: 'barceloneta', name: 'PLAYA DE LA BARCELONETA', place: 'Arena, mar y chiringuito' },
-  { id: 'montjuic',   name: 'MONTJUÏC',           place: 'En lo alto de la montaña' },
-  { id: 'ramblas',    name: 'LAS RAMBLAS',        place: 'Quioscos y plátanos' },
-  { id: 'gotic',      name: 'BARRI GÒTIC',        place: 'Callejón de piedra' },
-  { id: 'gracia',     name: 'PASSEIG DE GRÀCIA',  place: 'Modernismo y taxis' },
+  // Todos los mundos terminados están abiertos desde la primera partida.
+  { id: 'topxic',   name: 'EL TOPXIC',           place: 'Puerta del pub', unlocked: true },
+  { id: 'bolsa',    name: 'LA BOLSA',            place: 'Bar estilo Nueva York', unlocked: true },
+  { id: 'sagrada',  name: 'SAGRADA FAMÍLIA',     place: 'El parque de enfrente', unlocked: true },
+  { id: 'cine',     name: 'CINES DIAGONAL',      place: 'Avinguda Diagonal', unlocked: true },
+  { id: 'espanyol', name: 'EL CAMPO',            place: 'Estadio perico', unlocked: true },
+  { id: 'barceloneta', name: 'PLAYA DE LA BARCELONETA', place: 'Arena, mar y chiringuito', unlocked: true },
+  { id: 'montjuic',   name: 'MONTJUÏC',           place: 'En lo alto de la montaña', unlocked: true },
+  { id: 'ramblas',    name: 'LAS RAMBLAS',        place: 'Quioscos y plátanos', unlocked: true },
+  { id: 'gotic',      name: 'BARRI GÒTIC',        place: 'Callejón de piedra', unlocked: true },
+  { id: 'gracia',     name: 'PASSEIG DE GRÀCIA',  place: 'Modernismo y taxis', unlocked: true },
 ];
 while (STAGES.length < 20) STAGES.push({ id: 'tbd' + STAGES.length, name: '???', place: 'Próximamente', tbd: true });
 

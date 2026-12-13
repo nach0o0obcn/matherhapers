@@ -78,6 +78,7 @@ const Game = {
     this.timer = GAME.ROUND_TIME * 60;
     this.phase = 'intro'; this.phaseT = 0;
     this.slow = 0; this.hype = 0;
+    this.audience = { mood: 'watch', until: 0, soundAt: 0, idle: 0, blocks: 0, focus: null };
     Sfx.bell();
   },
 
@@ -154,10 +155,32 @@ const Game = {
     this.sup = null; this.freezeOppSoft = false;
   },
 
+  react(mood, focus, duration = 85) {
+    const crowd = this.audience;
+    crowd.mood = mood; crowd.until = this.clock + duration; crowd.focus = focus;
+    crowd.idle = crowd.blocks = 0;
+    if (this.clock >= crowd.soundAt) {
+      Sfx.crowd(mood);
+      crowd.soundAt = this.clock + 100;
+    }
+  },
+
   resolveHit(att, def, a, dmg, x, y) {
     const dir = def.x >= att.x ? 1 : -1;
     const res = def.takeHit(a, dmg, dir);
     if (res === 'miss') return false;
+    if (this.phase === 'fight') {
+      const crowd = this.audience;
+      crowd.idle = 0;
+      if (res === 'block') {
+        if (++crowd.blocks >= 3) this.react('boo', def);
+      } else {
+        crowd.blocks = 0;
+        if (res === 'parry') this.react('cheer', def);
+        else if (a.strong || a.isSuper || def.combo >= 2 || def.counter) this.react('cheer', att);
+        else if (crowd.mood === 'boo') crowd.until = this.clock;
+      }
+    }
     if (res === 'parry') {
       att.hitstop = 18; def.hitstop = 8;
       this.spark(x, y, 'parry', -dir);
@@ -205,6 +228,7 @@ const Game = {
       if (A.powered || B.powered || this.sup) h += 0.3;
       Music.heat = Math.min(1, h);
     }
+    if (this.canAct && !this.sup && ++this.audience.idle >= GAME.CROWD_IDLE) this.react('boo', null);
     if (this.shake > 0) this.shake--;
     if (this.hype > 0) this.hype--;
     if (this.flash > 0) this.flash--;
@@ -354,6 +378,7 @@ const Game = {
           if (koA && !koB) w = B; else if (koB && !koA) w = A;
           else if (!koA && !koB) w = A.hp / A.maxHp > B.hp / B.maxHp ? A : B.hp / B.maxHp > A.hp / A.maxHp ? B : null;
           this.roundWinner = w;
+          this.react(w ? 'cheer' : 'boo', w, 185);
           if (w) w.wins++; else { A.wins++; B.wins++; }
         }
         break;

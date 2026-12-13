@@ -226,3 +226,11 @@ De pie, mantén la dirección hacia el rival y pulsa **P en móvil, J o Z en tec
 - Marc se transforma en Cuella y lanza Ataque Castor. Laio tiene Ataque Metralleta, Elías Ataque Piti, Eduardo Ataque Birra y Nacho mantiene Ataque Pene censurado. En combates con Mateo o Gala, Nacho conserva Onda Naranja y Javi Fiesta Sorpresa.
 - Súper Grito y Súper Abrazo conservan el 80 % de daño. Los demás ataques mantienen su funcionamiento.
 - Pruebas locales con 220 combates y 0 errores. Los 13 súper se ejecutaron en Edge a 660×300, 812×375 y 1280×720. En cada tamaño se comprobaron 104 casos de daño de los peques y la carga sin conexión. No se probó en teléfono físico.
+
+## 22. v0.16.0 — Música de lucha y público reactivo
+
+- Los 20 escenarios están abiertos desde la primera partida. Las victorias se conservan.
+- Cuatro frases de sintetizador se alternan con los temas de los escenarios. El ritmo de combate sube a 136–148 BPM y la melodía gana una octava de apoyo en los momentos de tensión.
+- Los espectadores miran al luchador activo. Saltan y aplauden ante golpes fuertes, combos, parries, súper y victorias. Abuchean al tercer bloqueo consecutivo o tras siete segundos sin contacto. El público tiene sonido sintetizado y una pausa entre reacciones.
+- Más detalle en el follaje, las palmeras y el estadio. Sombra moteada en parques, texturas, luz ambiental y reflejos de las fachadas en el suelo mojado.
+- 220 combates simulados sin errores. Se probaron los 20 escenarios en Edge a 660×300, 812×375 y 1280×720, la señal de música, las reacciones por golpe, inactividad, bloqueos y parry, y la recarga sin conexión. Pendientes teléfono físico y escucha con altavoces reales.

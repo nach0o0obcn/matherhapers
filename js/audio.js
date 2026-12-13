@@ -43,6 +43,32 @@ const Sfx = {
     o.start(t); o.stop(t + dur);
   },
 
+  // Murmullo de grada con bandas de ruido, palmas y vocales sintéticas.
+  crowd(mood) {
+    if (!this.ctx || !this.enabled) return;
+    const c = this.ctx, cheer = mood === 'cheer', t = c.currentTime;
+    for (let i = 0; i < 5; i++) {
+      const at = t + i * 0.065, src = c.createBufferSource();
+      src.buffer = this.noiseBuf; src.loop = true; src.playbackRate.value = 0.77 + i * 0.11;
+      const band = c.createBiquadFilter(), amp = c.createGain();
+      band.type = 'bandpass'; band.Q.value = cheer ? 1.8 : 5;
+      band.frequency.setValueAtTime((cheer ? 650 : 480) + 60 * i, at);
+      band.frequency.exponentialRampToValueAtTime((cheer ? 1700 : 210) + i * 45, at + 0.8);
+      amp.gain.setValueAtTime(0, at); amp.gain.linearRampToValueAtTime(0.13, at + 0.18);
+      amp.gain.exponentialRampToValueAtTime(0.001, at + 1.15);
+      src.connect(band); band.connect(amp); amp.connect(this.master);
+      src.start(at, i * 0.077); src.stop(at + 1.16);
+      if (!cheer) this._tone(224 + i * 17, 142 + i * 14, 1.05, 0.045, 'triangle', i * 0.065);
+      else {
+        const clap = c.createBufferSource(), gain = c.createGain();
+        clap.buffer = this.noiseBuf; clap.connect(gain); gain.connect(this.master);
+        const when = t + 0.17 + i * 0.135;
+        gain.gain.setValueAtTime(0.095, when); gain.gain.exponentialRampToValueAtTime(0.001, when + 0.08);
+        clap.start(when, i * 0.04, 0.09);
+      }
+    }
+  },
+
   whoosh() { this._noise(0.09, 1800, 0.12, 'bandpass'); },
   hit(strong) {
     this._noise(strong ? 0.22 : 0.12, strong ? 900 : 1500, strong ? 0.7 : 0.45);

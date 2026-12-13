@@ -71,19 +71,23 @@ const D = {
     }
   },
   tree(g, x, y, s, leaf = '#2f6b2a', trunk = '#5a3d22') {
-    D.rect(g, trunk, x - 2 * s, y - 26 * s, 4 * s, 26 * s);
-    for (const [ox, oy, r] of [[0, -38, 16], [-11, -30, 12], [11, -30, 12], [0, -26, 12]]) {
-      g.fillStyle = shade(leaf, oy > -30 ? -0.12 : 0.05);
-      g.beginPath(); g.arc(x + ox * s, y + oy * s, r * s, 0, Math.PI * 2); g.fill();
-    }
+    S2.tree(g, x, y, s * 0.62, seeded(Math.floor(x * 13 + y)), { leaf, trunk, ht: 52, cr: 30 });
   },
   palm(g, x, y, h) {
-    g.strokeStyle = '#7a5a34'; g.lineWidth = 4; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 6, y - h / 2, x + 2, y - h); g.stroke();
-    g.strokeStyle = '#2f7a3a'; g.lineWidth = 2.5;
-    for (let i = 0; i < 7; i++) {
-      const a = Math.PI * (1.05 + i * 0.15);
-      g.beginPath(); g.moveTo(x + 2, y - h); g.quadraticCurveTo(x + 2 + Math.cos(a) * 16, y - h - 10, x + 2 + Math.cos(a) * 26, y - h + 6 + Math.abs(Math.sin(a)) * 4); g.stroke();
+    const r = seeded(Math.floor(421 + x));
+    g.save(); g.translate(x, y); g.scale(h / 70, h / 70);
+    S2.poly(g, [[-3, 0], [1,-36], [0,-70], [3,-70], [5,-36], [3,0]], '#755039');
+    for (let i = 0; i < 21; i++) D.rect(g, '#eab07688', -2 + Math.sin(i / 10) * 3, -i * 3.2, 4, 1);
+    for (let i = 0; i < 13; i++) {
+      const dx = (i % 2 ? 1 : -1) * (14 + r() * 23), dy = r() * 34 - 16;
+      const col = ['#184934','#34693b','#588744','#719945'][i % 4];
+      for (let j = 0; j < 26; j++) {
+        const k = j / 26, xx = 2 + dx * k, yy = -70 + dy * k - 48 * k * (1 - k);
+        const len = 2 + 8 * Math.sin(k * Math.PI) * (0.65 + r() * 0.55);
+        S2.poly(g, [[xx, yy], [xx + dx / 20, yy + (dy - 48 + 96 * k) / 20], [xx + dx * 0.11, yy + len]], col);
+      }
     }
+    g.restore();
   },
   lamp(g, x, y, h) {
     D.rect(g, '#1d1d22', x - 1, y - h, 2.5, h);
@@ -383,20 +387,84 @@ const STAGE_DRAW = {
 
   espanyol(g) {
     D.sky(g, '#0a1440', '#1a2a6a', '#2a3a7a', 60);
-    // gradas a rayas blanquiazules
-    for (let row = 0; row < 8; row++) for (let x = 0; x < GAME.W; x += 4) D.rect(g, (Math.floor(x / 16) + row) % 2 ? '#1e5ac8' : '#f0f0f0', x, 50 + row * 14, 4, 13);
+    // Anillos de graderío con pasillos, barandillas y público distante.
     const r = seeded(81);
-    for (let i = 0; i < 500; i++) D.rect(g, ['#ffd8b0', '#222', '#1e5ac8', '#fff'][Math.floor(r() * 4)], r() * GAME.W, 52 + r() * 108, 1.5, 1.5);
+    S2.vg(g, 0, 34, 480, 128, [[0,'#080e28'],[1,'#32466a']]);
+    for (let row = 0; row < 17; row++) {
+      const y = 41 + row * 7.3;
+      D.rect(g, '#091026', 0, y, 480, 3);
+      for (let x = 1; x < 480; x += 4.5) {
+        if ((x + row * 0.35) % 98 < 10) { D.rect(g, '#77869e', x, y, 4.5, 1.1); continue; }
+        const py = y - r() * 2;
+        D.rect(g, ['#2164bb','#d8e6ff','#233051','#307fd1','#fff'][Math.floor(r()*5)], x, py, 3.8, 4);
+        D.rect(g, r() < 0.45 ? '#563829' : '#dcaa85', x + 0.8, py - 2, 2, 2);
+      }
+      if (row % 6 === 5) D.rect(g, '#26304c', 0, y, 480, 4);
+    }
+    S2.vg(g, 0, 34, 480, 128, [[0,'#020720ad'],[0.5,'#102b6266'],[1,'#04143944']]);
     D.rect(g, '#1a1a1a', 0, 162, GAME.W, 14);
     D.text(g, 'FORÇA PERICOS', 240, 169, 10, '#fff');
     // focos
-    for (const x of [20, 460]) { D.rect(g, '#555', x - 2, 10, 4, 50); D.rect(g, '#eee', x - 12, 4, 24, 10); }
-    // césped
-    for (let i = 0; i < 10; i++) D.rect(g, i % 2 ? '#3a9a3a' : '#2f8a2f', i * 48, 176, 48, 94);
-    D.rect(g, '#fff', 0, 226, GAME.W, 1.5);
+    for (const x of [49, 431]) {
+      D.rect(g, '#202d47', x - 2, 18, 4, 43);
+      for (let i = -4; i <= 4; i++) for (let j = 0; j < 3; j++) D.rect(g, '#e4faff', x + i * 4, 21 + j * 4, 3, 3);
+      S2.glow(g, x, 26, 91, '#96cdff', 0.82);
+      S2.poly(g, [[x-16,26],[x+16,26],[x+85,205],[x-85,205]], '#a7ccff19');
+    }
+    // Césped en perspectiva.
+    D.rect(g, '#398141', 0, 176, 480, 94);
+    for (let i = -6; i < 6; i += 2) S2.poly(g, [[240+i*40,176],[240+(i+1)*40,176],[240+(i+1)*74,270],[240+i*74,270]], '#286a39');
+    S2.grain(g, 0, 176, 480, 94, 7500, r, ['#c7da5655','#062c2780'], 0.8);
+    g.strokeStyle = '#e0edccbb'; g.lineWidth = 1.4; g.beginPath(); g.ellipse(240,213,74,16,0,0,Math.PI*2); g.stroke();
+    D.rect(g, '#ffffffaa', 239,176,2,94);
     D.floorLines(g, 228);
   },
 };
+
+// Iluminación y materiales estáticos. Solo se calculan al crear el fondo.
+function stageDepth(g, id) {
+  const look = FX.look(id), r = seeded(820 + id.charCodeAt(0) * 31 + id.length);
+  g.save();
+  if (look.refl >= 0.15) {
+    // Reflejar la fachada real a franjas, como en adoquines húmedos.
+    const res = GAME.RES;
+    g.save(); g.globalCompositeOperation = 'screen';
+    for (let i = 0; i < 42; i++) {
+      g.globalAlpha = 0.12 + r() * 0.25;
+      g.drawImage(g.canvas, 0, (223 - i * 3.6) * res, 480 * res, 3 * res, -3 + r() * 6, 228 + i, 480, 1);
+    }
+    g.restore();
+    for (let i = 0; i < 100; i++) {
+      const x = r() * 480, y = 228 + r() * 42;
+      g.fillStyle = '#0c092745'; g.beginPath(); g.ellipse(x,y,3 + r()*13,0.3 + r(),0,0,7); g.fill();
+      D.rect(g,'#b1ceff33',x-4,y+1,9,0.45);
+    }
+  } else {
+    const beach = id === 'barceloneta';
+    const sun = beach ? 390 : id === 'parque' ? 314 : 90;
+    S2.glow(g, sun, 43, 149, look.rim, 0.28);
+    if (beach || id === 'parque' || id === 'piramides') {
+      S2.glow(g, sun, 52, 48, '#fff6b8', 0.62);
+      g.fillStyle = '#fff8d5'; g.beginPath(); g.arc(sun,52,10,0,7); g.fill();
+    }
+    if (beach) {
+      for (let i = 0; i < 680; i++) {
+        const k = r(), x = 300 + (r() - 0.5) * (28 + k * 94);
+        D.rect(g, rgba('#fff4cb', r() * 0.66), x, 151 + 54 * k, 1 + r() * 5, 0.55);
+      }
+    } else if (['parque','piramides','ciutadella','sanjuan','ramblas','gracia','sagrada','montjuic'].includes(id)) {
+      // Sombra moteada bajo las copas.
+      for (let i = 0; i < 550; i++) {
+        const x = r() * 480;
+        if (Math.sin(x * 0.056) + r() < 0.2) continue;
+        g.fillStyle = '#0c25311d'; g.beginPath(); g.ellipse(x, 227 + r() * 43, 1 + r()*8, 0.4 + r()*1.8, -0.15, 0, 7); g.fill();
+      }
+    }
+  }
+  S2.hg(g,0,0,480,270,[[0,'#090d2559'],[0.28,'#090d2500'],[0.72,'#090d2500'],[1,'#090d2559']]);
+  S2.grain(g,0,0,480,228,5000,r,['#17112f13','#fff4d516'],0.62);
+  g.restore();
+}
 
 function buildStageCanvas(id) {
   const c = document.createElement('canvas');
@@ -404,6 +472,7 @@ function buildStageCanvas(id) {
   const g = c.getContext('2d');
   g.scale(GAME.RES, GAME.RES);
   (STAGE_DRAW[id] || STAGE_DRAW.calle)(g);
+  stageDepth(g, id);
   // Textura e iluminación del suelo precalculadas al cargar cada mundo.
   const L = FX.look(id), wet = L.refl >= 0.15, rnd = seeded(813);
   const floor = g.createLinearGradient(0, 225, 0, 270);
@@ -522,34 +591,67 @@ const STAGE_LIFE = {
   espanyol:  { crowd: [[20, '#1e5ac8', '#fff'], [34, '#ffffff', '#1e5ac8'], [48, '#1e5ac8', '#fff'], [432, '#ffffff', '#1e5ac8'], [446, '#1e5ac8', '#fff'], [460, '#ffffff', '#1e5ac8']], walkers: 0, birds: 2 },
 };
 
-function drawBystander(ctx, x, y, top, pants, t, cheer, seed, scale = 1) {
-  const bob = cheer ? Math.abs(Math.sin(t * 0.25 + seed)) * 4 : Math.sin(t * 0.05 + seed) * 0.6;
+// Cada espectador se orienta hacia el foco de la jugada.
+function drawBystander(ctx, x, y, top, pants, t, mood, seed, scale, tx, ty) {
+  const cheer = mood === 'cheer', boo = mood === 'boo';
+  const beat = t * (0.25 + seed % 3 * 0.02) + seed;
+  const bob = cheer ? Math.max(0, Math.sin(beat)) * 5 : 0;
   const skin = ['#e8c09a', '#c99470', '#a07050', '#f0d0b0'][seed % 4];
-  const hair = ['#2a1a10', '#111', '#8a5a2a', '#c08030'][(seed >> 1) % 4];
+  const hair = ['#2a1a10', '#151526', '#8a5a2a', '#c08030'][(seed >> 1) % 4];
+  const dir = tx >= x ? 1 : -1;
+  const tilt = Math.atan2(ty - y + 34, Math.abs(tx - x) + 32) * 0.55;
+  const stroke = (col, w, ax, ay, bx, by, cx = bx, cy = by) => {
+    ctx.strokeStyle = col; ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(cx, cy); ctx.stroke();
+  };
+  const oval = (col, ox, oy, rx, ry) => {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(ox, oy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+  };
   ctx.save();
-  ctx.fillStyle = '#100a215e'; ctx.beginPath(); ctx.ellipse(x + 3, y, 10, 1.8, -0.07, 0, Math.PI * 2); ctx.fill();
-  ctx.translate(x, y - bob); ctx.scale(scale, scale);
-  ctx.fillStyle = pants; ctx.fillRect(-4, -12, 3, 12); ctx.fillRect(1, -12, 3, 12);
-  ctx.fillStyle = top; ctx.fillRect(-5, -26, 10, 15);
-  ctx.fillStyle = '#100e284f'; ctx.fillRect(2, -25, 3, 14);
-  ctx.fillStyle = '#fff6db99'; ctx.fillRect(-3, -21, 6, 1);
-  ctx.fillStyle = '#151125'; ctx.fillRect(-5, -2, 4, 2); ctx.fillRect(1, -2, 4, 2);
-  // brazos: arriba si animan
-  ctx.strokeStyle = top; ctx.lineWidth = 3; ctx.lineCap = 'round';
-  const wave = Math.sin(t * 0.3 + seed) * 3;
-  for (const s of [-1, 1]) {
-    ctx.beginPath(); ctx.moveTo(s * 5, -24);
-    if (cheer) ctx.lineTo(s * 8 + (s > 0 ? wave : -wave), -36); else ctx.lineTo(s * 6, -14);
-    ctx.stroke();
+  ctx.translate(x, y); ctx.scale(dir * scale, scale); ctx.lineCap = ctx.lineJoin = 'round';
+  oval('#100a2166', 2, 0, 10, 1.8);
+  ctx.translate(0, -bob);
+  for (const side of [-1, 1]) {
+    stroke(pants, 4.1, side * 2, -15, side * 3, -8, side * 4, -2);
+    stroke('#171524', 2.8, side * 4, -1, side * 4 + 2, -1);
   }
-  ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(0, -31, 5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = hair; ctx.beginPath(); ctx.arc(0, -33, 5, Math.PI, Math.PI * 2); ctx.fill();
-  ctx.fillRect(-5, -33, 1.5, 3);
-  ctx.fillStyle = '#231728';
-  for (const dx of [-2, 2]) ctx.fillRect(dx - 0.6, -32, 1.3, 1.7);
-  ctx.fillRect(-1.3, -28.8, 2.6, cheer ? 1.8 : 0.65);
-  if (seed % 2) {
-    ctx.fillStyle = top; ctx.fillRect(-5, -36, 10, 2.5); ctx.fillRect(-5, -34, 12, 1.3);
+  ctx.rotate(boo ? 0.09 : 0.035 * Math.sin(t * 0.06 + seed));
+  stroke(top, 11, 0, -16, 0, -24);
+  stroke('#130c324d', 3.2, -3.4, -24, -3.4, -14);
+  stroke('#ffffff85', 1, -3, -20, 4, -20);
+  stroke(skin, 3.4, 0, -26, 0.3, -30);
+  ctx.save();
+  ctx.translate(0.6 + (boo ? Math.sin(beat) * 1.6 : 0), -32);
+  ctx.rotate(tilt + (cheer ? -0.15 : 0));
+  if (seed % 3 === 1) oval(hair, -2, 0, 5, 8);
+  oval(skin, 0, 0, 5, 6);
+  oval('#40243940', -2, 0, 3, 5);
+  oval(hair, -0.6, -4.5, 5.3, 3.1);
+  oval(hair, -4, -1.6, 1.6, 3.6);
+  oval(skin, -3.7, 0.8, 1.1, 1.5);
+  if (seed % 3 === 0) stroke(top, 2, -5, -4, 7, -4);
+  const look = Math.min(1, Math.abs(tx - x) / 120);
+  for (const i of [-1, 1]) {
+    const ex = 1.45 * look + i * 1.85;
+    oval('#221727', ex, -0.5, 0.65, 0.92);
+    if (boo) stroke(hair, 0.7, ex, -1.8, ex + i, -2.5);
+  }
+  if (boo || cheer) oval('#46192c', 1.4, 3, boo ? 1 : 1.9, 1.35);
+  else stroke('#71372c', 0.65, 0.5, 3, 2.6, 2.7);
+  ctx.restore();
+  for (const side of [-1, 1]) {
+    let ex = side * 6, ey = -19, hx = side * 5 + 2, hy = -14;
+    if (cheer && seed % 2) {
+      ex = side * 8; ey = -29; hx = side * (9 + Math.cos(beat) * 2); hy = -36;
+    } else if (cheer) {
+      ex = side * 7; hx = 1 + side * (1.3 + Math.abs(Math.sin(beat)) * 4); hy = -24;
+    } else if (boo) {
+      ex = side * 8; ey = -23; hx = side * 10; hy = -23 + Math.sin(beat) * 2;
+    }
+    stroke(top, 3.8, side * 4, -24, ex, ey);
+    stroke(skin, 2.7, ex, ey, hx, hy);
+    oval(skin, hx, hy, 1.8, 1.8);
+    if (boo) stroke(skin, 1.6, hx - side, hy, hx - side, hy + 3.4);
   }
   ctx.restore();
 }
@@ -581,8 +683,23 @@ function drawStageLife(ctx, id, t, hype) {
     ctx.strokeStyle = '#222'; ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(x - 4, y - flap); ctx.lineTo(x, y); ctx.lineTo(x + 4, y - flap); ctx.stroke();
   }
-  // público en los laterales: anima cuando hay golpes fuertes
-  L.crowd.forEach(([x, top, pants], i) => drawBystander(ctx, x, GAME.GROUND - 4, top, pants, t, hype > 0 || (t + i * 40) % 400 < 30, i * 7 + 3, 0.9));
+  const crowd = Game.running && Game.audience;
+  const mood = crowd && crowd.until > t ? crowd.mood : 'watch';
+  const focus = crowd && ((mood !== 'watch' && crowd.focus) ||
+    [Game.p1, Game.p2].find(f => f.state === 'attack' || f.state === 'super' || f.air));
+  const tx = focus ? focus.x : crowd ? (Game.p1.x + Game.p2.x) / 2 : 240;
+  const ty = focus ? focus.y - 56 : 188;
+  // La segunda fila queda visible incluso con el zoom de móvil.
+  if (FX.q > 0) for (let i = 0; i < 6; i++) {
+    const [, top, pants] = L.crowd[i % L.crowd.length];
+    drawBystander(ctx, i < 3 ? 53 + i * 16 : 427 - (i - 3) * 16, 226, top, pants, t, mood, 21 + i, 0.96, tx, ty);
+  }
+  L.crowd.forEach(([x, top, pants], i) => drawBystander(ctx, x, GAME.GROUND - 5, top, pants, t, mood, i * 7 + 3, 1.1, tx, ty));
+  if (mood !== 'watch' && Game.phase === 'fight' && !Game.cine) {
+    const x = tx < 240 ? 399 : 81;
+    const label = mood === 'boo' ? '¡BUUU!' : Game.sup ? '¡BRUTAL!' : '¡VAMOS!';
+    outlinedText(ctx, label, x, 167 + Math.sin(t * 0.15) * 2, 9, mood === 'boo' ? '#ffa296' : '#ffeb78', '#1d122b', 'center', 2.6);
+  }
 }
 
 // Miniatura para el selector

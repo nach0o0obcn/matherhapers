@@ -246,6 +246,13 @@ const S2 = {
       gr.addColorStop(0, lite); gr.addColorStop(1, dark);
       g.fillStyle = gr; g.beginPath(); g.arc(bx, by, br, 0, 7); g.fill();
     }
+    // Hojas pequeñas en las ramas iluminadas, con semilla independiente.
+    const leafRnd = seeded(1 + Math.abs(Math.round(x * 31 + y)));
+    for (const [bx, by, br] of blobs) for (let j = 0; j < 18; j++) {
+      const a = leafRnd() * Math.PI * 2, d = br * Math.sqrt(leafRnd());
+      g.fillStyle = Math.sin(a) < 0 ? '#f6f7a43a' : '#102d2638';
+      g.beginPath(); g.ellipse(bx + Math.cos(a) * d, by + Math.sin(a) * d, s * 1.7, s * 0.72, a, 0, 7); g.fill();
+    }
     for (let i = 0; i < cn * 0.6; i++) { g.fillStyle = 'rgba(255,255,200,0.2)'; g.fillRect(x + (r() - 0.5) * cr * 2, y - ht - cr * 0.9 + r() * cr * 1.1, 1, 1); }
   },
   lamp(g, x, y, h, o = {}) {

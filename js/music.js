@@ -27,6 +27,13 @@ const MUSIC_GENRES = {
 };
 
 // un tema por pantalla: género, tempo, tónica (MIDI), escala y semilla
+// Cuatro frases originales. Cada paso marca un grado de la escala del mundo.
+const FIGHT_RIFFS = [
+  [0,null,0,2,4,null,7,null,6,null,4,2,0,null,-1,null],
+  [0,null,4,null,7,6,null,4,2,null,4,null,6,null,2,4],
+  [7,null,4,2,0,null,0,null,3,4,null,2,4,null,6,null],
+  [0,0,null,4,null,5,4,null,2,null,-1,0,null,4,null,2],
+];
 const MUSIC_STAGE = {
   calle:       { g: 'techhouse',  bpm: 126, root: 41, scale: 'minor',    seed: 101 },
   terraza:     { g: 'techhouse',  bpm: 124, root: 45, scale: 'dorian',   seed: 102 },
@@ -229,7 +236,8 @@ const Music = {
     const fill = pick(['snare', 'tom', 'clap']);
     return {
       id, cfg, G, note, prog, perc, bass, lead, fill,
-      sd: 60 / cfg.bpm / 4, swing: G.swing, chill: !!cfg.chill,
+      riffIndex: cfg.seed % FIGHT_RIFFS.length,
+      sd: 60 / (cfg.chill ? cfg.bpm : Math.max(136, cfg.bpm + 6)) / 4, swing: G.swing, chill: !!cfg.chill,
       chord: deg => [note(deg), note(deg + 2), note(deg + 4), note(deg + 6)],
       acidCut: 300 + rnd() * 400, riffWave: pick(['sawtooth', 'square']), arpPat: pick([[0, 1, 2, 3], [0, 2, 1, 3], [3, 2, 1, 0], [0, 1, 2, 1]]),
     };
@@ -308,14 +316,29 @@ const Music = {
     }
 
     // Motivo de entrada en un registro audible en altavoces pequeños.
-    if (first && bar < 4 && [0, 3, 6, 10, 14].includes(st)) {
+    // En combate, alternar la melodía arcade con el instrumento del escenario.
+    if (!chill && !gap && !brk && (!leadOn || bar % 4 < 2)) {
+      const phrase = FIGHT_RIFFS[(S.riffIndex + (bar % 4 === 3 ? 1 : 0)) % 4];
+      const step = phrase[st];
+      if (step !== null) {
+        const hz = midiHz(n(deg + step, 1));
+        const len = sd * (phrase[(st + 1) % 16] === null ? 1.85 : 0.85);
+        const accent = st % 4 === 0;
+        const voice = this._voice(t, hz, len, accent ? 0.085 : 0.058,
+          'sawtooth', 1800 + heat * 2100, this.synBus, 0.004, -4);
+        voice.connect(this.revSend);
+        if (accent || heat >= 0.4) this._voice(t, hz * 2, len * 0.65, 0.032, 'square', 3200, this.synBus, 0.003, 5);
+        if (st === 0 && bar % 2 === 0) this.stab(tg, [hz / 2, midiHz(n(deg + 4, 0))], sd * 2.5, 0.045);
+      }
+    }
+    if (chill && first && bar < 4 && [0, 3, 6, 10, 14].includes(st)) {
       const chord = S.chord(deg);
       const note = st === 0 ? 0 : st === 6 ? 2 : 1;
       this.pluck(t, midiHz(chord[note] + 24), sd * 2.4, st === 0 ? 0.12 : 0.085);
     }
     // ---- melodía, voces, acordes ----
     const L = S.lead[(bar % 2) * 16 + st];
-    if (leadOn && L.on && G.lead) {
+    if (leadOn && (chill || brk || bar % 4 >= 2) && L.on && G.lead) {
       const ch = S.chord(deg);
       if (G.lead === 'chop') this.chop(t, midiHz(n(L.deg, chill ? 0 : 1) + (L.up ? 12 : 0)), sd * 2.2, L.v1, L.v2, chill ? 0.14 : 0.2);
       else if (G.lead === 'bleep') this.bleep(t, midiHz(n(L.deg, 2)), 0.12);
