@@ -34,10 +34,12 @@ const UI = {
 
     document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { this.setMode(b.dataset.mode); Sfx.confirm(); this.show('title'); });
     $('m-play').onclick = () => { Sfx.confirm(); this.goFullscreen(); this.openSelect(); };
-    $('m-waves').onclick = $('rank-play').onclick = () => {
+    $('m-waves').onclick = $('rank-waves').onclick = () => { Sfx.confirm(); this.openWaves(); };
+    $('waves-back').onclick = () => { Sfx.back(); this.toMenu(); };
+    $('waves-start').onclick = $('rank-play').onclick = () => {
       Sfx.confirm(); this.goFullscreen(); this.openSelect(true);
     };
-    $('m-ranks').onclick = () => { Sfx.select(); this.showRanks(); };
+    $('m-ranks').onclick = $('waves-ranks').onclick = () => { Sfx.select(); this.showRanks(); };
     $('rank-menu').onclick = () => this.toMenu();
     $('rank-form').onsubmit = e => { e.preventDefault(); this.saveScore(); };
     $('m-diff').onclick = () => { this.difficulty = (this.difficulty + 1) % DIFFICULTIES.length; localStorage.setItem('mh_diff', this.difficulty); this.refreshLabels(); Sfx.select(); };
@@ -222,6 +224,7 @@ const UI = {
   selectBack() {
     Sfx.back();
     if (this.sel.step === 'p2') { this.sel.step = 'p1'; this.sel.cursor = this.sel.p1; this.refreshSelect(); }
+    else if (this.waves) this.openWaves();
     else this.show('title');
   },
 
@@ -271,6 +274,14 @@ const UI = {
     Game.start(this.def1(), rival, r ? r.level : this.difficulty, STAGES[this.stageIdx].id, r);
   },
 
+  openWaves() {
+    this.run = null; this.waves = true;
+    const best = this.readRanks()[0];
+    $('waves-record').textContent = best ? 'OLEADA ' + best.wave : 'SIN MARCAS';
+    $('waves-player').textContent = best ? best.name + ' · ' + best.fighter : 'Sé el primero en la tabla';
+    this.show('waves');
+  },
+
   // Oleadas sin límite. Una bolsa de rivales y otra de mundos por ciclo.
   nextWave() {
     const r = this.run;
@@ -299,23 +310,28 @@ const UI = {
   showRanks(score = null, reason = '') {
     this.pendingScore = score;
     this.show('rank');
-    $('rank-play').textContent = score ? 'NUEVA PARTIDA' : 'JUGAR OLEADAS';
+    $('rank-play').textContent = score ? 'NUEVA PARTIDA' : 'JUGAR';
     $('run-summary').hidden = !score;
     $('rank-form').hidden = !score;
     $('rank-name').value = '';
     $('rank-status').textContent = '';
     if (score) {
-      $('run-score').textContent = reason + ' · Oleada ' + score.wave;
+      $('run-score').textContent = score.fighter + ' · Oleada ' + score.wave + ' · ' + reason;
       const stats = document.createElement('small');
       stats.textContent = score.hits + ' dados · ' + score.specials + ' especiales · ' + score.received + ' recibidos';
       $('run-score').append(stats);
     }
+    this.scores = this.readRanks();
+    this.drawRanks();
+    if (score && this.mode === 'pc') $('rank-name').focus();
+  },
+
+  readRanks() {
     try {
       const rows = JSON.parse(localStorage.getItem('mh_waves_v1') || '[]');
-      this.scores = Array.isArray(rows) ? rows.filter(row => row && typeof row.name === 'string' &&
+      return Array.isArray(rows) ? rows.filter(row => row && typeof row.name === 'string' &&
         ['wave','hits','specials','received'].every(k => Number.isSafeInteger(row[k]) && row[k] >= 0)) : [];
-    } catch { this.scores = []; }
-    this.drawRanks();
+    } catch { return []; }
   },
 
   drawRanks(mine) {
@@ -441,8 +457,12 @@ const UI = {
 
   // ---------- Teclado en menús ----------
   onKey(e) {
-    if (e.target.tagName === 'INPUT') return;
-    if (this.current === 'rank' && e.code === 'Escape') { this.toMenu(); return; }
+    if (e.target.tagName === 'INPUT') {
+      if (e.code === 'Escape') e.target.blur();
+      return;
+    }
+    if (this.current === 'waves' && e.code === 'Escape') { this.toMenu(); return; }
+    if (this.current === 'rank' && e.code === 'Escape') { this.openWaves(); return; }
     const pauseOpen = $('scr-pause').classList.contains('active');
     if (!this.current && !pauseOpen) return;
     const k = e.code;

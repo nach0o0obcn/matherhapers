@@ -243,3 +243,11 @@ De pie, mantén la dirección hacia el rival y pulsa **P en móvil, J o Z en tec
 - Se cuentan impactos efectivos durante el asalto. Los proyectiles y los impactos de los súper están incluidos en el total y aparecen también en la columna de especiales. No suman fallos, bloqueos, parries ni daño residual de humo.
 - Nombre de hasta 16 caracteres. Las 100 mejores partidas se guardan en este navegador en mh_waves_v1. El orden es mayor oleada, más golpes dados y menos recibidos. Los nombres no se envían a ningún servidor.
 - Pruebas con resultados forzados hasta la oleada 41 y 220 combates normales sin errores. En Edge a 660×300, 812×375 y 1280×720 se verificaron cinco oleadas, jefe, estadísticas, registro por nombre, persistencia al recargar, desempate, retirada, retorno al modo normal y recarga sin conexión. Pendiente móvil físico.
+
+## 24. v0.18.0 — Menú de Oleadas y tabla de posiciones
+
+- Oleadas tiene un botón propio en el menú principal. Abre una pantalla con el récord local, las reglas y accesos para elegir luchador, consultar la tabla o volver al menú.
+- Cada vuelta incluye a los 12 rivales. Al perder se muestra el luchador, la última oleada y las estadísticas junto al campo de nombre y el botón Guardar. En PC se puede escribir directamente y pulsar Intro.
+- La tabla y el récord leen la misma clasificación local de la versión anterior. Los nombres se conservan al volver a abrir el juego con el mismo navegador y perfil mientras se mantengan los datos del sitio.
+- Los toques rápidos entre controles de menú ya no se descartan como doble toque. Se mantiene la protección contra zoom sobre el combate.
+- Pruebas en Edge a 660×300, 812×375 y 1280×720. Se simularon cuatro victorias y una derrota con Víctor, guardado de nombre, recarga, lectura del récord, desempate, salida desde pausa y vuelta al juego normal. 220 combates simulados sin errores. Pendiente probar en un móvil físico.

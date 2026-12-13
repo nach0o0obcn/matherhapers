@@ -5,7 +5,7 @@
 
 const GAME = {
   name: 'MATHERHAPERS',
-  version: '0.17.0',
+  version: '0.18.0',
   W: 480,            // coordenadas lógicas del mundo
   H: 270,
   VH: 270,           // alto visible (en móviles alargados se recorta cielo para llenar la pantalla)

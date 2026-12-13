@@ -148,7 +148,8 @@ function readHumanInput(input) {
   let lastEnd = 0;
   document.addEventListener('touchend', e => {
     const now = Date.now();
-    if (now - lastEnd < 350) e.preventDefault();
+    // Los menús ya usan touch-action: manipulation. No cancelar el siguiente botón.
+    if (now - lastEnd < 350 && !e.target.closest('button, input, .tile, .stile, #scr-vs')) e.preventDefault();
     lastEnd = now;
   }, { passive: false });
   document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
