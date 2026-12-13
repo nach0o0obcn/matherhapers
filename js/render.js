@@ -664,6 +664,17 @@ function drawFighter(ctx, f, clock, opts = {}) {
       const r = eu * 0.07;
       for (const [x, y] of eyes) { ctx.beginPath(); ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y + r); ctx.moveTo(x + r, y - r); ctx.lineTo(x - r, y + r); ctx.stroke(); }
     }
+    if (f.lipPulse) {
+      const rig = rigFor(ex.img), size = fs * FACE_K;
+      const x = (rig.mouth[0] - rig.chin[0]) * size;
+      const y = FACE_CHIN * fs + (rig.mouth[1] - rig.chin[1]) * size;
+      drawTremblingLips(ctx, x, y, rig.mw * size, f.lipPulse, clock);
+      if (!opts.reflect) {
+        const c = Math.cos(ex.rot), s = Math.sin(ex.rot);
+        f.lipOrigin = [f.x + fc * (fcx + ex.dx + x * ex.sx * c - y * ex.sy * s),
+          f.y + fcy + ex.dy + x * ex.sx * s + y * ex.sy * c];
+      }
+    }
     if (opts.eyesGlow || f.eyesGlow) {
       // Los rayos nacen en los ojos incluso al girar la cabeza o cambiar de foto.
       if (f.eyesGlow && !opts.reflect) {
@@ -706,25 +717,6 @@ function drawFighter(ctx, f, clock, opts = {}) {
   }
   if (opts.extra) opts.extra(ctx, P, p);
   ctx.restore();
-}
-
-
-// El otro gemelo Murguia aparece detrás al transformarse (con la misma ropa)
-function twinOf(f) {
-  if (!f.powered || !f.def.alter || !f.def.alter.twin) return null;
-  const base = CHARACTERS.find(c => c.id === f.def.alter.twin);
-  return base ? applyOutfit(base, f.def.outfitIdx || 0) : null;
-}
-
-function drawTwin(ctx, f, clock, opts = {}) {
-  const tdef = twinOf(f);
-  if (!tdef) return;
-  // Si no cabe detrás, el segundo gemelo aparece más arriba.
-  const x = Math.max(23, Math.min(GAME.W - 23, f.x - f.facing * 45));
-  const rise = Math.max(f.state === 'super' ? 26 : 4, 43 - Math.abs(x - f.x));
-  const tw = Object.assign({}, f, { def: tdef, x, y: f.y - rise, flash: 0, invuln: 0 });
-  drawFighter(ctx, tw, clock, Object.assign({ pose: getPose(f, clock + 7) }, opts));
-  if (f.eyesGlow) f.twinEyes = tw.beamEyes;
 }
 
 

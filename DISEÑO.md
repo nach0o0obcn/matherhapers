@@ -251,3 +251,9 @@ De pie, mantén la dirección hacia el rival y pulsa **P en móvil, J o Z en tec
 - La tabla y el récord leen la misma clasificación local de la versión anterior. Los nombres se conservan al volver a abrir el juego con el mismo navegador y perfil mientras se mantengan los datos del sitio.
 - Los toques rápidos entre controles de menú ya no se descartan como doble toque. Se mantiene la protección contra zoom sobre el combate.
 - Pruebas en Edge a 660×300, 812×375 y 1280×720. Se simularon cuatro victorias y una derrota con Víctor, guardado de nombre, recarga, lectura del récord, desempate, salida desde pausa y vuelta al juego normal. 220 combates simulados sin errores. Pendiente probar en un móvil físico.
+
+## v0.19.0 — Alex y Víctor por separado
+
+- Alex usa Tiembla labio. Los labios vibran, emiten ondas y hacen temblar todo el lienzo. El impacto resta el 20 % de la vida máxima del rival, redondeado al punto más cercano.
+- Mirada acero azul es exclusiva de Víctor. Ambos conservan su propio nombre y aparecen solos durante la transformación.
+- Pruebas locales en Edge a 660×300, 812×375 y 1280×720. Ambos ataques comprobados y 220 combates simulados sin errores.

@@ -22,6 +22,27 @@ function boxHits(def, x, y, w, h) {
   return x < hb.x + hb.w && x + w > hb.x && y < hb.y + hb.h && y + h > hb.y;
 }
 
+function drawTremblingLips(ctx, x, y, width, pulse, clock) {
+  const wobble = Math.sin(clock * 1.7) * pulse;
+  const scale = width * (1 + pulse * 1.65) / 32;
+  ctx.save();
+  ctx.translate(x + wobble, y + 1.6 * wobble);
+  ctx.scale(scale, scale * (1 + 0.18 * wobble));
+  ctx.rotate(wobble * 0.09);
+  ctx.strokeStyle = '#510921'; ctx.lineWidth = 1.5;
+  ctx.fillStyle = '#ed2457';
+  ctx.beginPath(); ctx.moveTo(-16, 0);
+  ctx.bezierCurveTo(-9, -4, -6, -10, 0, -6);
+  ctx.bezierCurveTo(6, -10, 9, -4, 16, 0);
+  ctx.bezierCurveTo(9, 13 + wobble * 4, -9, 13 + wobble * 4, -16, 0);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#450720'; ctx.beginPath();
+  ctx.ellipse(0, 0, 13, 1.2 + pulse * 2 + wobble, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#ffc7d4'; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-6, 5 + wobble); ctx.quadraticCurveTo(-3, 7 + wobble, 1, 6 + wobble); ctx.stroke();
+  ctx.restore();
+}
+
 // Mosaico "censurado"
 function drawCensored(ctx, x, y, w, h, clock, label = true) {
   const cell = 4;
@@ -204,8 +225,39 @@ const SUPERS = {
     };
   },
 
-  // ---------- LOS MURGUIA: MIRADA ACERO AZUL ----------
-  murgia(game, f, opp) {
+  // ---------- ALEX: TIEMBLA LABIO ----------
+  labio(game, f, opp) {
+    return {
+      dur: 96, freezeOpp: true,
+      update(t) {
+        f.superPose = 'idle';
+        f.lipPulse = Math.min(1, t / 24, (96 - t) / 18);
+        this.tremor = Math.max(0, Math.min(1, (t - 18) / 42, (96 - t) / 30));
+        if (t < 78 && t % 6 === 0) Sfx._tone(115 + t, 65, 0.11, 0.18, 'triangle');
+        if (t === 60) superHit(game, f, opp, 0, { maxFraction: 0.2, strong: true, knockdown: true });
+      },
+      draw(ctx, clock, t) {
+        if (!f.lipOrigin || t < 12) return;
+        ctx.save();
+        ctx.translate(...f.lipOrigin); ctx.scale(f.facing, 1);
+        ctx.shadowColor = '#ff165c'; ctx.shadowBlur = 8;
+        for (let start = 12; start <= 60; start += 12) {
+          const age = t - start;
+          if (age < 0 || age > 36) continue;
+          const radius = 16 + age * Math.max(4, Math.abs(opp.x - f.x) / 24);
+          ctx.globalAlpha = (1 - age / 36) * f.lipPulse;
+          ctx.beginPath(); ctx.ellipse(0, 0, radius, radius * 0.76, 0, -1.25, 1.25);
+          ctx.strokeStyle = '#ff3169'; ctx.lineWidth = 4; ctx.stroke();
+          ctx.strokeStyle = '#ffe7f1'; ctx.lineWidth = 1.4; ctx.stroke();
+        }
+        ctx.restore();
+      },
+      onEnd() { f.lipPulse = 0; f.lipOrigin = null; },
+    };
+  },
+
+  // ---------- VÍCTOR: MIRADA ACERO AZUL ----------
+  acero(game, f, opp) {
     return {
       dur: 160, freezeOpp: true,
       update(t) {
@@ -228,16 +280,13 @@ const SUPERS = {
         const tx = opp.x, ty = hb.y + hb.h * 0.35;
         ctx.save();
         ctx.lineCap = 'round';
-        for (const pair of [f.twinEyes, f.beamEyes]) {
-          if (!pair) continue;
-          pair.forEach(([ex, ey], i) => {
+        f.beamEyes?.forEach(([ex, ey], i) => {
             const offset = (i ? 1 : -1) * 3;
             ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(tx, ty + offset);
             ctx.strokeStyle = '#1473ff99'; ctx.lineWidth = 6 + Math.sin(clock); ctx.stroke();
             ctx.strokeStyle = '#24dfff'; ctx.lineWidth = 3; ctx.stroke();
             ctx.strokeStyle = '#f0ffff'; ctx.lineWidth = 1.3; ctx.stroke();
-          });
-        }
+        });
         ctx.restore();
       },
     };

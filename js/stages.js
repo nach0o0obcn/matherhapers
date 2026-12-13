@@ -374,7 +374,7 @@ const STAGE_DRAW = {
     D.bulbs(g, 42, 72, 396, 42);
     D.neon(g, 'CINES DIAGONAL', 240, 93, 22, '#ff3d7f');
     // carteles de películas
-    const posters = [['MATHERHAPERS', '#c41e2a'], ['EL MIRA', '#1a1a1a'], ['XOSKI 2', '#7a0010'], ['GEMELOS', '#1e3a9a']];
+    const posters = [['MATHERHAPERS', '#c41e2a'], ['EL MIRA', '#1a1a1a'], ['XOSKI 2', '#7a0010'], ['ACERO', '#1e3a9a']];
     posters.forEach(([t, c], i) => {
       const x = 60 + i * 100;
       D.rect(g, '#d0b060', x - 2, 130, 44, 64); D.rect(g, c, x, 132, 40, 60);
@@ -558,7 +558,7 @@ function drawStage(ctx, id, clock, hype) {
       ctx.fillStyle = '#000'; ctx.fillRect(0, 70, GAME.W, 14);
       ctx.save(); ctx.beginPath(); ctx.rect(0, 70, GAME.W, 14); ctx.clip();
       ctx.font = 'bold 9px monospace'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-      const items = ['DOW JONES ▲ 2,31%', 'MTHRS ▲ 9,99%', 'MIRA ▼ 1,20%', 'MURGIA ▲ 4,44%', 'BIRRA ▲ 0,50%', 'XOSKI ▲ 66,6%'];
+      const items = ['DOW JONES ▲ 2,31%', 'MTHRS ▲ 9,99%', 'MIRA ▼ 1,20%', 'LABIO ▲ 4,44%', 'BIRRA ▲ 0,50%', 'XOSKI ▲ 66,6%'];
       let x = GAME.W - (t * 0.8) % 900;
       for (let rep = 0; rep < 2; rep++) for (const it of items) { ctx.fillStyle = it.includes('▼') ? '#ff4040' : '#40ff60'; ctx.fillText(it, x, 77.5); x += ctx.measureText(it).width + 24; }
       ctx.restore();

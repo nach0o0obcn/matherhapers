@@ -124,8 +124,7 @@ const Game = {
     f.powered = true; f.powerTimer = GAME.POWER_TIME; f.meter = GAME.METER_MAX;
     const d = f.def;
     let text;
-    if (d.alter && d.alter.twin) text = '¡APARECEN ' + d.alter.name + '!';
-    else if (d.alter) text = `¡${d.name} SE CONVIERTE EN ${d.alter.name}!`;
+    if (d.alter) text = `¡${d.name} SE CONVIERTE EN ${d.alter.name}!`;
     else text = `¡${d.name} MODO SÚPER!`;
     this.cine = { type: 'transform', f, t: 0, dur: 90, text };
     Sfx.special(); Sfx.bell();
@@ -475,7 +474,6 @@ const Game = {
       const ghost = Object.assign({}, f, { x: tr.x, y: tr.y, facing: tr.facing, flash: 0, invuln: 0 });
       drawFighter(ctx, ghost, this.clock, { pose: tr.pose, ghost: true, alpha: 0.3 - i * 0.07, colors: ghostColors(f.powered ? f.def.aura : '#8fd0ff') });
     });
-    drawTwin(ctx, f, this.clock, { alpha: 0.95 });
     if (f.split > 0) {
       // partido en dos (Javito)
       const k = Math.min(1, (70 - f.split) / 10) * 6;
@@ -489,8 +487,16 @@ const Game = {
   render() {
     const ctx = this.ctx;
     ctx.setTransform(GAME.RES, 0, 0, GAME.RES, 0, 0);
+    // El temblor de Alex incluye las barras. El ligero zoom evita bordes vacíos.
+    const tremor = this.sup?.ctl.tremor || 0;
+    if (tremor) {
+      const t = this.sup.t, zoom = 1 + 0.045 * tremor;
+      ctx.translate(GAME.W / 2 + 5 * tremor * Math.sin(t * 1.7), GAME.VH / 2 + 3 * tremor * Math.cos(t * 1.3));
+      ctx.scale(zoom, zoom);
+      ctx.translate(-GAME.W / 2, -GAME.VH / 2);
+    }
     ctx.save();
-    if (this.shake > 0) ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
+    if (this.shake > 0 && !tremor) ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
     if (this.running && this.p1) this.applyCamera(ctx); else ctx.translate(0, -GAME.VY);
     const sid = this.running ? this.stageId : (UI.menuStage || 'calle');
     drawStage(ctx, sid, this.clock, this.hype);
@@ -560,7 +566,6 @@ const Game = {
         ctx.stroke();
       }
       const was = f.powered; f.powered = c.t > 30 || c.t % 6 < 3;
-      drawTwinIfReady(ctx, f, this.clock, c.t);
       drawFighter(ctx, f, this.clock, { pose: POSE.win });
       f.powered = was;
       ctx.restore();
@@ -580,7 +585,3 @@ const Game = {
     }
   },
 };
-
-function drawTwinIfReady(ctx, f, clock, t) {
-  if (t > 30) drawTwin(ctx, f, clock, { alpha: Math.min(1, (t - 30) / 20), pose: POSE.win });
-}

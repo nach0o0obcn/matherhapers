@@ -5,7 +5,7 @@
 
 const GAME = {
   name: 'MATHERHAPERS',
-  version: '0.18.0',
+  version: '0.19.0',
   W: 480,            // coordenadas lógicas del mundo
   H: 270,
   VH: 270,           // alto visible (en móviles alargados se recorta cielo para llenar la pantalla)
@@ -49,22 +49,20 @@ const CHARACTERS = [
     super: 'javito', superName: '¿CONOCES A JAVITO?', aura: '#ff2a4a',
   },
   {
-    id: 'alex', name: 'ALEX', face: 'alex', faceLaugh: 'alex_laugh', desc: 'Medio Murguia. El de la pajarita',
+    id: 'alex', name: 'ALEX', face: 'alex', faceLaugh: 'alex_laugh', desc: 'El de la pajarita · Un temblor de labios sacude el ring',
     stats: { speed: 1.12, power: 0.95, jump: 1.08, health: 98 },
     build: { w: 1.0, h: 1.02 }, tie: 'bow',
     colors: { skin: '#e9b896', jacket: '#141c33', shirt: '#ffffff', tie: '#101830', pants: '#141c33', shoes: '#0d0d0d' },
     special: { name: 'Destello', color: '#5ad1ff', core: '#ffffff', speed: 5.0, dmg: 10 },
-    alter: { name: 'LOS MURGUIA', twin: 'victor' },
-    super: 'murgia', superName: 'MIRADA ACERO AZUL', aura: '#3da5ff',
+    super: 'labio', superName: 'TIEMBLA LABIO', aura: '#ff527b',
   },
   {
-    id: 'victor', name: 'VÍCTOR', face: 'victor', faceLaugh: 'victor_laugh', desc: 'La otra mitad Murguia',
+    id: 'victor', name: 'VÍCTOR', face: 'victor', faceLaugh: 'victor_laugh', desc: 'Su mirada lanza rayos de acero azul',
     stats: { speed: 1.05, power: 1.05, jump: 1.0, health: 102 },
     build: { w: 1.04, h: 1.02 }, tie: 'long',
     colors: { skin: '#dba582', jacket: '#2343a8', shirt: '#dfe8f5', tie: '#9a1b1b', pants: '#2343a8', shoes: '#1a120c' },
     special: { name: 'Destello', color: '#5ad1ff', core: '#ffffff', speed: 4.8, dmg: 10 },
-    alter: { name: 'LOS MURGUIA', twin: 'alex' },
-    super: 'murgia', superName: 'MIRADA ACERO AZUL', aura: '#3da5ff',
+    super: 'acero', superName: 'MIRADA ACERO AZUL', aura: '#3da5ff',
   },
   {
     id: 'marc', name: 'MARC', face: 'marc', faceLaugh: 'marc_laugh', desc: 'Sonrisa peligrosa. Esconde a Cuella',
@@ -149,7 +147,7 @@ const SIGNATURES = {
   gala:    { name: 'Pirueta', startup: 7, recovery: 13, reach: 26, step: 9, lift: 51, arc: -11, dmg: 9, push: 3.8 },
   nacho:   { name: 'Barbazo',       startup: 9,  recovery: 16, reach: 25, step: 7,  lift: 56, arc: 12,  dmg: 10, push: 4.2 },
   javi:    { name: 'El portazo',    startup: 11, recovery: 18, reach: 30, step: 3,  lift: 46, arc: -13, dmg: 11, push: 5.6 },
-  alex:    { name: 'Rayo Murguia',   startup: 6,  recovery: 11, reach: 27, step: 6,  lift: 49, arc: 2,   dmg: 7,  push: 2.4 },
+  alex:    { name: 'Rayo fugaz',   startup: 6,  recovery: 11, reach: 27, step: 6,  lift: 49, arc: 2,   dmg: 7,  push: 2.4 },
   victor:  { name: 'Gancho azul',   startup: 8,  recovery: 15, reach: 22, step: 8,  lift: 61, arc: 19,  dmg: 10, push: 3.2 },
   marc:    { name: 'Tala troncos',  startup: 10, recovery: 19, reach: 23, step: 4,  lift: 38, arc: -18, dmg: 9,  push: 3.0, knockdown: true },
   laio:    { name: 'Visto y no visto', startup: 5, recovery: 10, reach: 20, step: 9, lift: 47, arc: 0, dmg: 6, push: 2.0 },
