@@ -5,7 +5,7 @@
 
 const GAME = {
   name: 'MATHERHAPERS',
-  version: '0.11.0',
+  version: '0.12.0',
   W: 480,            // coordenadas lógicas del mundo
   H: 270,
   VH: 270,           // alto visible (en móviles alargados se recorta cielo para llenar la pantalla)
@@ -121,6 +121,22 @@ const CHARACTERS = [
     super: 'sonrisa', superName: 'SONRISA DESLUMBRANTE', aura: '#fff27a',
   },
 ];
+
+// Golpe propio de pie. step = avance total durante la preparación.
+// lift marca la altura de la mano al impactar y arc la curva del golpe.
+const SIGNATURES = {
+  nacho:   { name: 'Barbazo',       startup: 9,  recovery: 16, reach: 25, step: 7,  lift: 56, arc: 12,  dmg: 10, push: 4.2 },
+  javi:    { name: 'El portazo',    startup: 11, recovery: 18, reach: 30, step: 3,  lift: 46, arc: -13, dmg: 11, push: 5.6 },
+  alex:    { name: 'Rayo Murgia',   startup: 6,  recovery: 11, reach: 27, step: 6,  lift: 49, arc: 2,   dmg: 7,  push: 2.4 },
+  victor:  { name: 'Gancho azul',   startup: 8,  recovery: 15, reach: 22, step: 8,  lift: 61, arc: 19,  dmg: 10, push: 3.2 },
+  marc:    { name: 'Tala troncos',  startup: 10, recovery: 19, reach: 23, step: 4,  lift: 38, arc: -18, dmg: 9,  push: 3.0, knockdown: true },
+  laio:    { name: 'Visto y no visto', startup: 5, recovery: 10, reach: 20, step: 9, lift: 47, arc: 0, dmg: 6, push: 2.0 },
+  david:   { name: 'El vacile',     startup: 8,  recovery: 14, reach: 31, step: 2,  lift: 51, arc: -5,  dmg: 8,  push: 3.8 },
+  eduardo: { name: 'Última ronda',  startup: 13, recovery: 22, reach: 24, step: 5,  lift: 45, arc: 13,  dmg: 12, push: 4.0, knockdown: true },
+  elias:   { name: 'Cortahúmos',    startup: 9,  recovery: 15, reach: 32, step: 0,  lift: 42, arc: -9,  dmg: 9,  push: 5.0 },
+  oscar:   { name: 'Carga roja',    startup: 10, recovery: 19, reach: 21, step: 16, lift: 43, arc: 7,   dmg: 9,  push: 4.8 },
+  lacoma:  { name: 'Sonrisa fugaz', startup: 7,  recovery: 13, reach: 24, step: 7,  lift: 55, arc: 16,  dmg: 8,  push: 3.0 },
+};
 
 // ---------- Segunda ropa ("CALLE") de cada luchador ----------
 // style: 'suit' (traje) | 'tshirt' (camiseta) | 'hoodie' (sudadera) | 'chandal' | 'stripes' (camiseta a rayas)

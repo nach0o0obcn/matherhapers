@@ -163,6 +163,7 @@ const UI = {
       $('pv-desc').textContent = 'Que decida el destino';
       $('pv-stats').innerHTML = '';
       $('pv-special').textContent = '';
+      $('pv-move').textContent = '';
       return;
     }
     const c = CHARACTERS[s.cursor];
@@ -178,7 +179,10 @@ const UI = {
       `<span>FUERZA</span>${bar(c.stats.power / 1.4)}` +
       `<span>SALTO</span>${bar(c.stats.jump / 1.3)}` +
       `<span>VIDA</span>${bar(c.stats.health / 130)}`;
-    $('pv-special').textContent = `Especial: ${c.special.name}`;
+    $('pv-special').textContent = 'Especial: ' + c.special.name;
+    const move = SIGNATURES[c.id];
+    const button = this.mode === 'mobile' ? 'P' : 'J';
+    $('pv-move').textContent = move ? 'Adelante + ' + button + ' · ' + move.name : '';
   },
 
   selectConfirm() {

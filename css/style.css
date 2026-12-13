@@ -94,6 +94,7 @@ button.primary:hover, button.primary:focus-visible, button.primary.focus { backg
   width: min(34vw, 260px); padding: 1.5vh 14px; background: rgba(0, 0, 0, .55); border: 3px solid #000; outline: 2px solid #7a4fb0; outline-offset: -5px;
 }
 #pv-canvas { width: min(22vh, 120px); height: min(22vh, 120px); image-rendering: pixelated; background: linear-gradient(#ff7a3d55, transparent); }
+#pv-move { font: bold clamp(10px, 2.9vh, 13px) system-ui, sans-serif; color: #70f4ff; text-align: center; }
 #pv-name { font-size: clamp(18px, 5vh, 30px); color: #ffd000; text-shadow: 2px 2px 0 #000; }
 #pv-desc, #pv-special { font-family: system-ui, sans-serif; font-size: clamp(10px, 2.6vh, 13px); opacity: .9; text-align: center; }
 #pv-stats { width: 100%; display: grid; grid-template-columns: auto 1fr; gap: 3px 8px; font-size: clamp(9px, 2.4vh, 12px); align-items: center; }

@@ -176,3 +176,27 @@ Personajes de papel recortado con la cabeza de foto grande, como en las series d
 - **Mezcla más nítida:** grupos separados (bombo, batería, bajo, sintes) con compresión por el bombo, ecualización final (menos sub, más brillo), reverb y eco ping-pong en estéreo, y limitador.
 - **Trucos de DJ:** cada tema entra con el filtro cerrado y se abre; tema de 64 compases (entrada, groove, melodía, parón, subida con ruido y redoble, silencio y drop con golpe); cambio de tema con cola de eco; en la pausa se cierra el filtro.
 - Medido sin altavoz en los 21 temas: graves entre el 47 y el 66 % de la energía, agudos entre el 2 y el 8 %, el mismo volumen en todos y sin saturar.
+
+## 18. v0.12.0 — Un golpe propio por luchador
+
+De pie, mantén la dirección hacia el rival y pulsa **P en móvil, J o Z en teclado, X o □ en mando**. Al cambiar de lado también cambia la dirección. Sin avanzar se conserva el puñetazo normal. Agachado o en el aire se mantienen los golpes anteriores.
+
+| Luchador | Golpe | Cuándo usarlo |
+|---|---|---|
+| Nacho | Barbazo | Al acercarse, para empujar al rival |
+| Javi | El portazo | Para abrir espacio con un golpe amplio |
+| Alex | Rayo Murgia | Para llegar pronto a media distancia |
+| Víctor | Gancho azul | Para interceptar a un rival que salta cerca |
+| Marc | Tala troncos | De cerca, para derribar |
+| Laio | Visto y no visto | Para adelantarse a un golpe lento |
+| David | El vacile | Para atacar desde lejos sin avanzar apenas |
+| Eduardo | Última ronda | Cuando el rival falla y hay tiempo para derribarlo |
+| Elías | Cortahúmos | Para mantener la distancia sin dar un paso |
+| Óscar | Carga roja | Para cerrar el mayor hueco con una zancada |
+| Lacoma | Sonrisa fugaz | Para atacar rápido con un gancho corto |
+
+- Todos son golpes medios. Admiten bloqueo y parry. La CPU elige el golpe según la distancia y el alcance. Se conservan los proyectiles y los secretos.
+- La tabla SIGNATURES de js/config.js controla avance, alcance, daño, tiempos, empuje y trayectoria. Las poses de preparación y contacto se calculan al cargar. La estela usa el color del especial.
+- La selección muestra el nombre y el botón. Se evita que una queja al recibir un golpe tape la frase del atacante.
+- Pruebas locales en Edge a 1280×720, 812×375 y 660×300 con teclado, multitáctil simulado y recarga sin conexión. Se comprobaron los 11 golpes en ambas direcciones, bloqueo, parry, fallo por distancia y puños normales y agachados. Pendientes el mando físico y las pruebas de rendimiento e instalación en móviles reales.
+- Simulador habitual de 220 combates y prueba adicional de 660 en difícil contra difícil, tres veces por pareja y lado, ambas con 0 errores. En la tanda adicional final, de 120 combates por personaje, Eduardo ganó 81, Nacho 77, Víctor 72, Alex 70, David 67, Javi 63, Marc 62, Lacoma 52, Laio 46, Elías 38 y Óscar 30. Hubo dos empates. Conviene revisar el equilibrio con jugadores humanos antes de cambiar los atributos generales.

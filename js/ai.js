@@ -23,6 +23,8 @@ class CpuBrain {
   pressBtn(name) {
     this.press = name === 'cpunch' ? 'punch' : name === 'ckick' ? 'kick' : name;
     this.pressDown = name === 'cpunch' || name === 'ckick';
+    this.pressForward = name === 'firma';
+    if (this.pressForward) this.press = 'punch';
     this.pressT = 2;
   }
 
@@ -88,6 +90,7 @@ class CpuBrain {
       this.pressT--;
       h[this.press] = true;
       if (this.pressDown) h.down = true;
+      if (this.pressForward) h[fwd] = true;
     }
 
     // ---- nueva decisión ----
@@ -110,7 +113,10 @@ class CpuBrain {
       } else {
         if (r < this.p.aggro) {
           const moves = ['punch', 'punch', 'kick', 'cpunch', 'ckick'];
-          this.pressBtn(moves[Math.floor(R() * moves.length)]);
+          const move = SIGNATURES[me.def.id];
+          const inRange = move && dist < (me.bw + opp.bw) / 2 - 4 + move.reach + move.step;
+          if (inRange && R() < (dist > 40 ? 0.45 : 0.18)) this.pressBtn('firma');
+          else this.pressBtn(moves[Math.floor(R() * moves.length)]);
           this.intent = 'idle';
         } else if (r < this.p.aggro + 0.15) this.intent = 'retreat';
         else this.intent = 'block';

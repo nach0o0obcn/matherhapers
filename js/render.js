@@ -34,6 +34,24 @@ const POSE = Object.assign({}, BASE, {
   cblock: mod('crouch', { fe: [12, -36], fh: [14, -46], be: [9, -34], bh: [15, -44] }),
   win:    mod('idle',   { sh: [1, -55], hd: [2, -64], be: [-3, -66], bh: [-1, -80], fe: [10, -44], fh: [6, -36] }),
 });
+// Preparación y contacto calculados una sola vez por personaje.
+for (const c of CHARACTERS) {
+  const a = SIGNATURES[c.id];
+  if (!a) continue;
+  const w = c.build.w, lean = 6 + a.step * 0.35;
+  const x = (12 * w - 4 + a.reach * (0.85 + 0.15 * w)) / w - 4;
+  const bend = Math.max(0, a.arc * 0.45);
+  POSE['carga_' + c.id] = mod('idle', {
+    hip: [-3, -29], sh: [-4, -52 + bend], hd: [-5, -61 + bend],
+    fe: [-11, -42 + bend], fh: [1, -48 + a.arc * 0.75],
+    be: [8, -42], bh: [12, -54], fk: [12, -15], bk: [-12, -15],
+  });
+  POSE['firma_' + c.id] = mod('idle', {
+    hip: [3, -31], sh: [lean, -51], hd: [lean + 1, -60],
+    fe: [(lean + x) / 2, (-51 - a.lift) / 2 + a.arc * 0.48], fh: [x, -a.lift],
+    be: [-3, -40], bh: [-10, -45], fk: [15, -16], ff: [16, 0], bf: [-15, 0],
+  });
+}
 const JOINTS = Object.keys(BASE.idle);
 
 function lerpPose(a, b, k) {
@@ -50,6 +68,17 @@ function getPose(f, clock) {
     const crouch = f.attack === 'cpunch' || f.attack === 'ckick';
     const rest = POSE[air ? 'jump' : crouch ? 'crouch' : 'idle'];
     const ext = POSE[f.attack];
+    if (a.signature) {
+      const prep = POSE['carga_' + f.attack.slice(6)];
+      const t = f.t / a.startup;
+      if (t < 0.55) return lerpPose(rest, prep, t / 0.55);
+      if (t < 1) return lerpPose(prep, ext, Math.pow((t - 0.55) / 0.45, 2));
+      const k = Math.max(0, (f.t - a.startup - a.active) / a.recovery);
+      if (!k) return ext;
+      const p = lerpPose(ext, rest, k * (2 - k));
+      p.fh[1] += 5 * Math.sin(Math.PI * k);
+      return p;
+    }
     if (f.attack === 'special') {
       if (f.t < a.startup) return lerpPose(rest, POSE.windup, Math.min(1, f.t / 6));
       return lerpPose(ext, rest, Math.max(0, (f.t - a.startup - 6) / a.recovery));
@@ -374,7 +403,7 @@ function drawFighter(ctx, f, clock, opts = {}) {
     const atk = f.state === 'attack' && ATTACKS[f.attack];
     const activeAtk = atk && f.t >= atk.startup && f.t < atk.startup + atk.active + 2;
     if (f.squash > 0) { const k = f.squash / 7; ctx.scale(1 + 0.14 * k, 1 - 0.14 * k); }
-    else if (activeAtk) ctx.scale(1.07, 0.97);
+    else if (activeAtk && !atk.signature) ctx.scale(1.07, 0.97);
     else if (atk && f.t < atk.startup) ctx.scale(0.96, 1.03);
     else if (f.state === 'jump' && f.vy < -2.5) ctx.scale(0.93, 1.07);
     else if (f.state === 'hitstun' && f.t < 4) ctx.scale(0.92, 1.04);
@@ -608,13 +637,13 @@ function drawFighter(ctx, f, clock, opts = {}) {
       const kick = f.attack.includes('kick');
       const j = kick ? 'ff' : 'fh';
       const air = f.attack[0] === 'j', crouch = f.attack[0] === 'c';
-      const rest = POSE[air ? 'jump' : crouch ? 'crouch' : 'idle'][j], ext = POSE[f.attack][j];
+      const rest = a.signature ? POSE['carga_' + f.attack.slice(6)].fh : POSE[air ? 'jump' : crouch ? 'crouch' : 'idle'][j], ext = POSE[f.attack][j];
       const r = [rest[0] * sx, rest[1] * sy], e2 = [ext[0] * sx, ext[1] * sy];
-      const ctrl = kick ? [(r[0] + e2[0]) / 2 - 4, Math.min(r[1], e2[1]) + (crouch ? 8 : -10)] : [(r[0] + e2[0]) / 2, (r[1] + e2[1]) / 2 - 2];
+      const ctrl = a.signature ? [e2[0] * 0.65, e2[1] + a.arc] : kick ? [(r[0] + e2[0]) / 2 - 4, Math.min(r[1], e2[1]) + (crouch ? 8 : -10)] : [(r[0] + e2[0]) / 2, (r[1] + e2[1]) / 2 - 2];
       const fade = 1 - Math.max(0, k) / (a.active + 3);
       ctx.save();
       ctx.lineCap = 'round';
-      ctx.globalAlpha = 0.55 * fade; ctx.strokeStyle = powered ? def.aura : '#ffffff'; ctx.lineWidth = kick ? 7 : 5;
+      ctx.globalAlpha = 0.55 * fade; ctx.strokeStyle = powered ? def.aura : a.signature ? def.special.color : '#ffffff'; ctx.lineWidth = a.signature ? 9 : kick ? 7 : 5;
       ctx.beginPath(); ctx.moveTo(r[0], r[1]); ctx.quadraticCurveTo(ctrl[0], ctrl[1], e2[0], e2[1]); ctx.stroke();
       ctx.globalAlpha = 0.9 * fade; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = kick ? 2.5 : 1.8;
       ctx.beginPath(); ctx.moveTo((r[0] + e2[0]) / 2, (r[1] + e2[1]) / 2); ctx.quadraticCurveTo(ctrl[0], ctrl[1], e2[0], e2[1]); ctx.stroke();

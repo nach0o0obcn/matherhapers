@@ -15,6 +15,12 @@ const ATTACKS = {
   jkick:   { startup: 5,  active: 8, recovery: 4,  dmg: 9,  reach: 26, y: -32, h: 20, hitstun: 18, blockstun: 11, push: 3.4, level: 'high', strong: true },
   special: { startup: 13, active: 1, recovery: 24, projectile: true },
 };
+for (const [id, move] of Object.entries(SIGNATURES)) {
+  ATTACKS['firma_' + id] = {
+    ...move, signature: true, active: 3, y: -move.lift - 9, h: 18,
+    level: 'mid', strong: move.dmg >= 9, hitstun: 16, blockstun: 10,
+  };
+}
 const PROJECTILE_HIT = { hitstun: 18, blockstun: 12, push: 3.2, level: 'mid', strong: true };
 
 const WALK_SPEED = 1.55;
@@ -180,7 +186,11 @@ class Fighter {
         if (this.powered && inp.consume('special')) { game.startSuper(this); break; }
         if (inp.consume('special') && this.projCooldown === 0) { this.startAttack('special'); break; }
         if (inp.consume('kick')) { this.startAttack(crouch ? 'ckick' : 'kick'); break; }
-        if (inp.consume('punch')) { this.startAttack(crouch ? 'cpunch' : 'punch'); break; }
+        if (inp.consume('punch')) {
+          const firma = fwdHeld && !this.holdBack && SIGNATURES[this.def.id];
+          this.startAttack(crouch ? 'cpunch' : firma ? 'firma_' + this.def.id : 'punch');
+          break;
+        }
         if (h.up || inp.buffer.up > 0) {
           inp.buffer.up = 0;
           const dir = (h.right ? 1 : 0) - (h.left ? 1 : 0);
@@ -207,6 +217,10 @@ class Fighter {
         break;
       case 'attack': {
         const a = ATTACKS[this.attack];
+        // Avance acelerado, sin inercia después del contacto ni al chocar con la esquina.
+        if (a.signature && this.t <= a.startup) {
+          this.x += this.facing * a.step * (2 * this.t - 1) / (a.startup * a.startup);
+        }
         if (a.projectile && this.t === a.startup) game.spawnProjectile(this);
         if (this.t >= a.startup + a.active + a.recovery) {
           if (this.air) { this.state = 'jump'; this.t = 0; }

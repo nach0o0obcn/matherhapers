@@ -170,7 +170,7 @@ const Game = {
       Sfx.hit(a.strong || dmg >= 10);
       this.spark(x, y, a.isSuper ? 'super' : a.strong ? 'heavy' : 'light', dir);
       this.burst(x, y, a.strong ? '#ffb000' : '#fff2a0', a.strong ? 8 : 4, false);
-      if (a.strong && !a.isSuper && def.hp > 0 && !def.talk && Math.random() < 0.3) def.say(pickLine('hurt', this.clock), 35);
+      if (a.strong && !a.isSuper && def.hp > 0 && !def.talk && !att.speech && Math.random() < 0.3) def.say(pickLine('hurt', this.clock), 35);
       if (def.counter && !a.isSuper) { this.popup('¡CONTRA!', def.x, def.y - 100, '#ff5a3d'); def.counter = false; }
       if (def.state === 'down' || def.state === 'ko') this.dust(def.x, 6);
       this.shake = Math.max(this.shake, a.strong ? 6 : 3);
