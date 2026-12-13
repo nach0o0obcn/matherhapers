@@ -34,6 +34,12 @@ const UI = {
 
     document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { this.setMode(b.dataset.mode); Sfx.confirm(); this.show('title'); });
     $('m-play').onclick = () => { Sfx.confirm(); this.goFullscreen(); this.openSelect(); };
+    $('m-waves').onclick = $('rank-play').onclick = () => {
+      Sfx.confirm(); this.goFullscreen(); this.openSelect(true);
+    };
+    $('m-ranks').onclick = () => { Sfx.select(); this.showRanks(); };
+    $('rank-menu').onclick = () => this.toMenu();
+    $('rank-form').onsubmit = e => { e.preventDefault(); this.saveScore(); };
     $('m-diff').onclick = () => { this.difficulty = (this.difficulty + 1) % DIFFICULTIES.length; localStorage.setItem('mh_diff', this.difficulty); this.refreshLabels(); Sfx.select(); };
     $('m-controls').onclick = () => { Sfx.select(); this.show('controls'); };
     $('m-mode').onclick = () => { Sfx.select(); this.show('mode'); };
@@ -57,7 +63,7 @@ const UI = {
     const musicBtn = () => { Music.setOn(!Music.on); if (Music.on && !Music.timer) Music.play(Game.running ? Game.stageId : '_menu'); this.refreshLabels(); Sfx.select(); };
     $('m-music').onclick = musicBtn; $('p-music').onclick = musicBtn;
     $('p-restart').onclick = () => { this.showPause(false); this.startFight(); };
-    $('p-quit').onclick = () => { this.showPause(false); this.toMenu(); };
+    $('p-quit').onclick = () => { this.showPause(false); if (this.run) this.finishRun('Retirada'); else this.toMenu(); };
 
     $('scr-vs').onclick = () => this.vsDone && this.vsDone();
     Game.onMatchEnd = res => this.showResult(res);
@@ -109,7 +115,7 @@ const UI = {
     }
   },
 
-  toMenu() { Game.stop(); Music.play('_menu'); this.show('title'); },
+  toMenu() { this.run = null; this.waves = false; Game.stop(); Music.play('_menu'); this.show('title'); },
 
   // ---------- Selección ----------
   buildGrid() {
@@ -140,7 +146,9 @@ const UI = {
     }
   },
 
-  openSelect() {
+  openSelect(waves = false) {
+    this.waves = waves; this.run = null;
+    $('wave-rules').hidden = !waves;
     Game.stop(); Music.play('_menu');
     this.sel.step = 'p1';
     this.sel.outfit = this.sel.o1 || 0;
@@ -151,7 +159,7 @@ const UI = {
 
   refreshSelect() {
     const s = this.sel;
-    $('sel-title').textContent = s.step === 'p1' ? 'ELIGE TU LUCHADOR' : 'ELIGE A TU RIVAL';
+    $('sel-title').textContent = this.waves ? 'OLEADAS · ELIGE TU LUCHADOR' : s.step === 'p1' ? 'ELIGE TU LUCHADOR' : 'ELIGE A TU RIVAL';
     $('sel-ok').textContent = s.step === 'p1' ? 'CONFIRMAR' : '¡A LUCHAR!';
     document.querySelectorAll('#grid .tile').forEach(t => {
       const i = +t.dataset.i;
@@ -197,6 +205,11 @@ const UI = {
     Sfx.confirm();
     if (s.step === 'p1') {
       s.p1 = pick; s.o1 = s.cursor === -1 ? Math.floor(Math.random() * 2) : s.outfit; s.step = 'p2';
+      if (this.waves) {
+        this.run = { wave: 1, hits: 0, specials: 0, received: 0, rivals: [], stages: [] };
+        this.nextWave();
+        return;
+      }
       s.cursor = s.p2 != null && s.p2 !== pick ? s.p2 : (pick + 1) % CHARACTERS.length;
       this.refreshSelect();
     } else {
@@ -235,7 +248,10 @@ const UI = {
     drawPortrait($('vs2'), b, { full: true, flip: true });
     $('vs1-name').textContent = a.name;
     $('vs2-name').textContent = b.name;
-    $('vs-stage').textContent = `${STAGES[this.stageIdx].name} · ${STAGES[this.stageIdx].place}`;
+    const stage = STAGES[this.stageIdx];
+    $('vs-stage').textContent = this.run
+      ? 'OLEADA ' + this.run.wave + (this.run.boss ? ' · JEFE' : '') + ' · ' + DIFFICULTIES[this.run.level] + ' · ' + stage.name
+      : stage.name + ' · ' + stage.place;
     this.show('vs');
     Sfx.bell();
     const timer = setTimeout(() => this.vsDone && this.vsDone(), 2200);
@@ -244,12 +260,107 @@ const UI = {
 
   startFight() {
     this.show(null);
-    Game.start(this.def1(), this.def2(), this.difficulty, STAGES[this.stageIdx].id);
+    const r = this.run, rival = this.def2();
+    $('p-restart').hidden = !!r;
+    $('p-quit').textContent = r ? 'TERMINAR OLEADAS' : 'SALIR AL MENÚ';
+    if (r) {
+      // Aplicar la dificultad a esta copia, sin modificar los atributos originales.
+      const extra = Math.min(40, Math.max(0, r.wave - 5) * 2) + (r.boss ? 25 : 0);
+      rival.stats = { ...rival.stats, health: rival.stats.health + extra };
+    }
+    Game.start(this.def1(), rival, r ? r.level : this.difficulty, STAGES[this.stageIdx].id, r);
+  },
+
+  // Oleadas sin límite. Una bolsa de rivales y otra de mundos por ciclo.
+  nextWave() {
+    const r = this.run;
+    const take = (bag, pool, previous) => {
+      if (!bag.length) bag.push(...pool);
+      let i = Math.floor(Math.random() * bag.length);
+      if (bag.length > 1 && bag[i] === previous) i = (i + 1) % bag.length;
+      return bag.splice(i, 1)[0];
+    };
+    const s = this.sel;
+    s.p2 = take(r.rivals, CHARACTERS.map((_, i) => i).filter(i => i !== s.p1), s.p2);
+    s.o2 = Math.floor(Math.random() * 2);
+    this.stageIdx = take(r.stages, STAGES.map((_, i) => i).filter(i => this.isStageOpen(i)), this.stageIdx);
+    r.boss = r.wave % GAME.WAVE_BOSS === 0;
+    r.level = r.wave <= 2 ? 0 : r.wave <= 4 ? 1 : 2;
+    this.showVs();
+  },
+
+  finishRun(reason) {
+    Game.stop(); Music.play('_menu');
+    const { wave, hits, specials, received } = this.run;
+    this.run = null; this.waves = false;
+    this.showRanks({ wave, hits, specials, received, fighter: this.def1().name }, reason);
+  },
+
+  showRanks(score = null, reason = '') {
+    this.pendingScore = score;
+    this.show('rank');
+    $('rank-play').textContent = score ? 'NUEVA PARTIDA' : 'JUGAR OLEADAS';
+    $('run-summary').hidden = !score;
+    $('rank-form').hidden = !score;
+    $('rank-name').value = '';
+    $('rank-status').textContent = '';
+    if (score) {
+      $('run-score').textContent = reason + ' · Oleada ' + score.wave;
+      const stats = document.createElement('small');
+      stats.textContent = score.hits + ' dados · ' + score.specials + ' especiales · ' + score.received + ' recibidos';
+      $('run-score').append(stats);
+    }
+    try {
+      const rows = JSON.parse(localStorage.getItem('mh_waves_v1') || '[]');
+      this.scores = Array.isArray(rows) ? rows.filter(row => row && typeof row.name === 'string' &&
+        ['wave','hits','specials','received'].every(k => Number.isSafeInteger(row[k]) && row[k] >= 0)) : [];
+    } catch { this.scores = []; }
+    this.drawRanks();
+  },
+
+  drawRanks(mine) {
+    const list = $('rank-list');
+    list.replaceChildren();
+    if (!this.scores.length) {
+      const cell = list.insertRow().insertCell();
+      cell.colSpan = 7; cell.textContent = 'Aún no hay marcas guardadas';
+    }
+    this.scores.forEach((s, i) => {
+      const row = list.insertRow();
+      if (s === mine) row.className = 'mine';
+      for (const value of [i + 1, s.name, s.fighter, s.wave, s.hits, s.specials, s.received]) row.insertCell().textContent = value;
+    });
+    list.parentElement.parentElement.scrollTop = 0;
+    list.querySelector('.mine')?.scrollIntoView({ block: 'center' });
+  },
+
+  saveScore() {
+    if (!this.pendingScore) return;
+    const name = $('rank-name').value.trim().slice(0, 16);
+    if (!name) { $('rank-status').textContent = 'Escribe tu nombre para guardar.'; $('rank-name').focus(); return; }
+    const mine = { ...this.pendingScore, name };
+    const all = [...this.scores, mine].sort((a,b) => b.wave - a.wave || b.hits - a.hits || a.received - b.received);
+    const place = all.indexOf(mine) + 1;
+    const rows = all.slice(0, GAME.RANK_LIMIT);
+    try { localStorage.setItem('mh_waves_v1', JSON.stringify(rows)); }
+    catch { $('rank-status').textContent = 'El navegador no ha podido guardar la partida.'; return; }
+    this.scores = rows; this.pendingScore = null;
+    $('rank-form').hidden = true;
+    $('rank-status').textContent = place <= GAME.RANK_LIMIT ? '¡Guardado! Puesto ' + place : 'Tu marca queda fuera de las 100 mejores.';
+    this.drawRanks(mine); Sfx.confirm();
   },
 
   showResult(res) {
     if (!Game.running) return;
-    Game.stop(); Music.play('_menu');
+    Game.stop();
+    if (this.run) {
+      if (res === 'win') {
+        this.run.wave++;
+        this.nextWave();
+      } else this.finishRun(res === 'draw' ? 'Empate' : 'Fin de partida');
+      return;
+    }
+    Music.play('_menu');
     const t = $('res-title');
     t.textContent = res === 'win' ? '¡VICTORIA!' : res === 'lose' ? 'DERROTA' : 'EMPATE';
     t.classList.toggle('lose', res === 'lose');
@@ -330,6 +441,8 @@ const UI = {
 
   // ---------- Teclado en menús ----------
   onKey(e) {
+    if (e.target.tagName === 'INPUT') return;
+    if (this.current === 'rank' && e.code === 'Escape') { this.toMenu(); return; }
     const pauseOpen = $('scr-pause').classList.contains('active');
     if (!this.current && !pauseOpen) return;
     const k = e.code;

@@ -5,7 +5,7 @@
 
 const GAME = {
   name: 'MATHERHAPERS',
-  version: '0.16.0',
+  version: '0.17.0',
   W: 480,            // coordenadas lógicas del mundo
   H: 270,
   VH: 270,           // alto visible (en móviles alargados se recorta cielo para llenar la pantalla)
@@ -16,6 +16,8 @@ const GAME = {
   ROUND_TIME: 60,
   ROUNDS_TO_WIN: 2,
   GRAVITY: 0.34,
+  WAVE_BOSS: 5,       // un jefe cada cinco oleadas
+  RANK_LIMIT: 100,    // mejores partidas guardadas en el navegador
   CROWD_IDLE: 7 * 60, // tiempo sin contacto hasta los abucheos
   FAMILY_DAMAGE: 0.8, // fracción de la vida máxima del rival
   METER_MAX: 4,          // golpes seguidos sin recibir daño para transformarse

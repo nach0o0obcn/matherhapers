@@ -234,3 +234,12 @@ De pie, mantén la dirección hacia el rival y pulsa **P en móvil, J o Z en tec
 - Los espectadores miran al luchador activo. Saltan y aplauden ante golpes fuertes, combos, parries, súper y victorias. Abuchean al tercer bloqueo consecutivo o tras siete segundos sin contacto. El público tiene sonido sintetizado y una pausa entre reacciones.
 - Más detalle en el follaje, las palmeras y el estadio. Sombra moteada en parques, texturas, luz ambiental y reflejos de las fachadas en el suelo mojado.
 - 220 combates simulados sin errores. Se probaron los 20 escenarios en Edge a 660×300, 812×375 y 1280×720, la señal de música, las reacciones por golpe, inactividad, bloqueos y parry, y la recarga sin conexión. Pendientes teléfono físico y escucha con altavoces reales.
+
+## 23. v0.17.0 — Oleadas y clasificación
+
+- En **Oleadas** eliges un luchador y su ropa. Juegas un asalto de 60 segundos por rival, con vida completa al empezar. Si ganas, pasas automáticamente al siguiente. No hay límite. Los 12 rivales y los 20 mundos rotan en ciclos aleatorios sin repetir hasta agotar cada grupo.
+- Oleadas 1 y 2 en fácil, 3 y 4 en normal, desde la quinta en difícil. Cada cinco aparece un jefe con 25 puntos de vida adicionales. Tras la quinta, la vida de los rivales aumenta en dos puntos por oleada hasta un máximo de 40 adicionales.
+- La derrota, el empate o terminar desde la pausa llevan a la clasificación. Se muestra la última oleada alcanzada, también si se pierde. La pausa permite continuar o terminar. El combate normal mantiene su revancha y sus dos rondas para ganar.
+- Se cuentan impactos efectivos durante el asalto. Los proyectiles y los impactos de los súper están incluidos en el total y aparecen también en la columna de especiales. No suman fallos, bloqueos, parries ni daño residual de humo.
+- Nombre de hasta 16 caracteres. Las 100 mejores partidas se guardan en este navegador en mh_waves_v1. El orden es mayor oleada, más golpes dados y menos recibidos. Los nombres no se envían a ningún servidor.
+- Pruebas con resultados forzados hasta la oleada 41 y 220 combates normales sin errores. En Edge a 660×300, 812×375 y 1280×720 se verificaron cinco oleadas, jefe, estadísticas, registro por nombre, persistencia al recargar, desempate, retirada, retorno al modo normal y recarga sin conexión. Pendiente móvil físico.

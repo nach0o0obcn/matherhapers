@@ -50,7 +50,8 @@ const Game = {
 
   get canAct() { return this.phase === 'fight' && !this.cine; },
 
-  start(def1, def2, difficulty, stageId) {
+  start(def1, def2, difficulty, stageId, run = null) {
+    this.run = run;
     // En combates con peques, Nacho usa una onda de energía y Javi reparte corazones.
     if (def1.junior || def2.junior) {
       const family = d => d.id === 'nacho' ? { ...d, super: 'onda', superName: 'ONDA NARANJA' }
@@ -169,6 +170,13 @@ const Game = {
     const dir = def.x >= att.x ? 1 : -1;
     const res = def.takeHit(a, dmg, dir);
     if (res === 'miss') return false;
+    // Solo cuentan impactos que conectan durante el asalto.
+    if (this.run && this.phase === 'fight' && res === 'hit') {
+      if (att === this.p1) {
+        this.run.hits++;
+        if (a.isSuper || a === PROJECTILE_HIT) this.run.specials++;
+      } else this.run.received++;
+    }
     if (this.phase === 'fight') {
       const crowd = this.audience;
       crowd.idle = 0;
@@ -389,7 +397,7 @@ const Game = {
           for (const f of [A, B]) if (f === this.roundWinner && f.hp > 0 && !f.air) { f.state = 'win'; f.t = 0; f.vx = 0; f.say(pickLine('win', this.clock), 110); }
         }
         if (this.phaseT >= 200) {
-          const need = GAME.ROUNDS_TO_WIN;
+          const need = this.run ? 1 : GAME.ROUNDS_TO_WIN;
           if (A.wins >= need || B.wins >= need) {
             this.phase = 'over'; this.phaseT = 0;
             const res = A.wins >= need && B.wins >= need ? 'draw' : A.wins >= need ? 'win' : 'lose';
@@ -509,9 +517,13 @@ const Game = {
     if (this.sup && this.sup.t < 45) this.drawSpeedLines(ctx, this.sup.f, 1 - this.sup.t / 45);
     if (this.cine) this.drawCine(ctx);
     drawHUD(ctx, this);
+    if (this.run) {
+      const boss = this.run.wave % GAME.WAVE_BOSS === 0;
+      outlinedText(ctx, (boss ? 'JEFE ' : 'OLEADA ') + this.run.wave, 240, 40, 8, boss ? '#ff9251' : '#79f4ff', '#080617', 'center', 2);
+    }
     if (this.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${this.flash / 10})`; ctx.fillRect(0, 0, GAME.W, GAME.VH); }
     if (this.phase === 'intro') {
-      if (this.phaseT < 65) drawBanner(ctx, `RONDA ${this.round}`, this.phaseT / 65);
+      if (this.phaseT < 65) drawBanner(ctx, this.run ? 'OLEADA ' + this.run.wave : `RONDA ${this.round}`, this.phaseT / 65);
       else drawBanner(ctx, '¡PELEA!', (this.phaseT - 65) / 45, '#ffffff', '#ff3b3b', 52);
     } else if (this.phase === 'ko' || this.phase === 'over') {
       const t = this.phase === 'over' ? 999 : this.phaseT;
