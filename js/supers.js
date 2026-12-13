@@ -204,7 +204,7 @@ const SUPERS = {
     };
   },
 
-  // ---------- GEMELOS MURGIA: MIRADA ACERO AZUL ----------
+  // ---------- LOS MURGUIA: MIRADA ACERO AZUL ----------
   murgia(game, f, opp) {
     return {
       dur: 160, freezeOpp: true,
@@ -216,29 +216,34 @@ const SUPERS = {
           const last = t === 136;
           superHit(game, f, opp, last ? 7 : 3, { knockdown: last, strong: last, hitstun: 12, push: last ? 3 : 0.4 });
         }
+        if (t >= 40 && t <= 140 && t % 2 === 0) {
+          const hb = opp.hurtbox();
+          game.burst(opp.x, hb.y + hb.h * 0.35, '#9fe8ff', 2, false);
+        }
         if (t >= 150) f.eyesGlow = false;
       },
       draw(ctx, clock, t) {
         if (t < 40 || t > 140) return;
         const hb = opp.hurtbox();
         const tx = opp.x, ty = hb.y + hb.h * 0.35;
-        const eyes = [[f.x, f.y - 77 * f.def.build.h], [f.x - f.facing * 24, f.y - 77 * f.def.build.h]];
         ctx.save();
-        for (const [ex, ey] of eyes) {
-          for (const dy of [-2, 2]) {
-            ctx.strokeStyle = '#3da5ff'; ctx.lineWidth = 4 + Math.sin(clock) * 1.5; ctx.globalAlpha = 0.6;
-            ctx.beginPath(); ctx.moveTo(ex + f.facing * 3, ey + dy); ctx.lineTo(tx, ty + dy * 2); ctx.stroke();
-            ctx.strokeStyle = '#e6fbff'; ctx.lineWidth = 1.5; ctx.globalAlpha = 1;
-            ctx.beginPath(); ctx.moveTo(ex + f.facing * 3, ey + dy); ctx.lineTo(tx, ty + dy * 2); ctx.stroke();
-          }
+        ctx.lineCap = 'round';
+        for (const pair of [f.twinEyes, f.beamEyes]) {
+          if (!pair) continue;
+          pair.forEach(([ex, ey], i) => {
+            const offset = (i ? 1 : -1) * 3;
+            ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(tx, ty + offset);
+            ctx.strokeStyle = '#1473ff99'; ctx.lineWidth = 6 + Math.sin(clock); ctx.stroke();
+            ctx.strokeStyle = '#24dfff'; ctx.lineWidth = 3; ctx.stroke();
+            ctx.strokeStyle = '#f0ffff'; ctx.lineWidth = 1.3; ctx.stroke();
+          });
         }
         ctx.restore();
-        if (clock % 2 === 0) game.burst(tx, ty, '#9fe8ff', 2, false);
       },
     };
   },
 
-  // ---------- MARC / CUÉLLAR: ATAQUE CASTOR ----------
+  // ---------- MARC / CUELLA: ATAQUE CASTOR ----------
   castor(game, f, opp) {
     return {
       dur: 34,
@@ -250,7 +255,7 @@ const SUPERS = {
     };
   },
 
-  // ---------- LAIO: METRALLETAS ----------
+  // ---------- LAIO: ATAQUE METRALLETA ----------
   metralletas(game, f, opp) {
     return {
       dur: 112,
@@ -301,7 +306,7 @@ const SUPERS = {
     };
   },
 
-  // ---------- EDUARDO: LLUVIA DE BIRRAS ----------
+  // ---------- EDUARDO: ATAQUE BIRRA ----------
   birras(game, f, opp) {
     return {
       dur: 60,
@@ -314,7 +319,7 @@ const SUPERS = {
     };
   },
 
-  // ---------- ELÍAS: EL ÚLTIMO PITI ----------
+  // ---------- ELÍAS: ATAQUE PITI ----------
   cigarro(game, f, opp) {
     return {
       dur: 84,

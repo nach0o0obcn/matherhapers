@@ -665,6 +665,14 @@ function drawFighter(ctx, f, clock, opts = {}) {
       for (const [x, y] of eyes) { ctx.beginPath(); ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y + r); ctx.moveTo(x + r, y - r); ctx.lineTo(x - r, y + r); ctx.stroke(); }
     }
     if (opts.eyesGlow || f.eyesGlow) {
+      // Los rayos nacen en los ojos incluso al girar la cabeza o cambiar de foto.
+      if (f.eyesGlow && !opts.reflect) {
+        const cos = Math.cos(ex.rot), sin = Math.sin(ex.rot);
+        f.beamEyes = eyes.map(([x, y]) => [
+          f.x + fc * (fcx + ex.dx + x * ex.sx * cos - y * ex.sy * sin),
+          f.y + fcy + ex.dy + x * ex.sx * sin + y * ex.sy * cos,
+        ]);
+      }
       ctx.fillStyle = '#bff4ff'; ctx.shadowColor = '#3da5ff'; ctx.shadowBlur = 8;
       for (const [x, y] of eyes) ctx.fillRect(x - 2, y - 1.5, 4, 3);
       ctx.shadowBlur = 0;
@@ -701,7 +709,7 @@ function drawFighter(ctx, f, clock, opts = {}) {
 }
 
 
-// El otro gemelo Murgia aparece detrás al transformarse (con la misma ropa)
+// El otro gemelo Murguia aparece detrás al transformarse (con la misma ropa)
 function twinOf(f) {
   if (!f.powered || !f.def.alter || !f.def.alter.twin) return null;
   const base = CHARACTERS.find(c => c.id === f.def.alter.twin);
@@ -711,8 +719,12 @@ function twinOf(f) {
 function drawTwin(ctx, f, clock, opts = {}) {
   const tdef = twinOf(f);
   if (!tdef) return;
-  const tw = Object.assign({}, f, { def: tdef, x: f.x - f.facing * 24, flash: 0, invuln: 0 });
+  // Si no cabe detrás, el segundo gemelo aparece más arriba.
+  const x = Math.max(23, Math.min(GAME.W - 23, f.x - f.facing * 45));
+  const rise = Math.max(f.state === 'super' ? 26 : 4, 43 - Math.abs(x - f.x));
+  const tw = Object.assign({}, f, { def: tdef, x, y: f.y - rise, flash: 0, invuln: 0 });
   drawFighter(ctx, tw, clock, Object.assign({ pose: getPose(f, clock + 7) }, opts));
+  if (f.eyesGlow) f.twinEyes = tw.beamEyes;
 }
 
 
@@ -884,7 +896,7 @@ function drawMeter(ctx, f, x, y, rightSide, clock) {
     const k = f.powerTimer / GAME.POWER_TIME;
     ctx.fillStyle = '#000'; ctx.fillRect(x0, y + ch + 3, total - 2, 3);
     ctx.fillStyle = f.def.aura; ctx.fillRect(rightSide ? x0 + (total - 2) * (1 - k) : x0, y + ch + 3, (total - 2) * k, 3);
-    outlinedText(ctx, '¡SECRETO!  ★', rightSide ? x0 - 4 : x0 + total + 4, y + 3, 9, Math.floor(clock / 6) % 2 ? '#fff' : '#ffd000', '#a00000', rightSide ? 'right' : 'left', 2.5);
+    outlinedText(ctx, f.def.superName + '  ★', rightSide ? x0 - 4 : x0 + total + 4, y + 3, f.def.superName.length > 15 ? 7 : 8, Math.floor(clock / 6) % 2 ? '#fff' : '#ffd000', '#a00000', rightSide ? 'right' : 'left', 2.5);
   } else {
     outlinedText(ctx, 'RACHA', rightSide ? x0 - 4 : x0 + total + 4, y + 3, 7, '#9fd8ff', '#000', rightSide ? 'right' : 'left', 2);
   }

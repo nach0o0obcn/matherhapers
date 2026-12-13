@@ -181,7 +181,7 @@ const UI = {
       `<span>FUERZA</span>${bar(c.stats.power / 1.4)}` +
       `<span>SALTO</span>${bar(c.stats.jump / 1.3)}` +
       `<span>VIDA</span>${bar(c.stats.health / 130)}`;
-    $('pv-special').textContent = c.junior ? c.superName + ' · 80 %' : 'Especial: ' + c.special.name;
+    $('pv-special').textContent = c.superName + (c.junior ? ' · 80 %' : '');
     const move = SIGNATURES[c.id];
     const button = this.mode === 'mobile' ? 'P' : 'J';
     $('pv-move').textContent = move ? 'Adelante + ' + button + ' · ' + move.name : '';

@@ -5,7 +5,7 @@
 
 const GAME = {
   name: 'MATHERHAPERS',
-  version: '0.14.0',
+  version: '0.15.0',
   W: 480,            // coordenadas lógicas del mundo
   H: 270,
   VH: 270,           // alto visible (en móviles alargados se recorta cielo para llenar la pantalla)
@@ -46,30 +46,30 @@ const CHARACTERS = [
     super: 'javito', superName: '¿CONOCES A JAVITO?', aura: '#ff2a4a',
   },
   {
-    id: 'alex', name: 'ALEX', face: 'alex', faceLaugh: 'alex_laugh', desc: 'Medio Murgia. El de la pajarita',
+    id: 'alex', name: 'ALEX', face: 'alex', faceLaugh: 'alex_laugh', desc: 'Medio Murguia. El de la pajarita',
     stats: { speed: 1.12, power: 0.95, jump: 1.08, health: 98 },
     build: { w: 1.0, h: 1.02 }, tie: 'bow',
     colors: { skin: '#e9b896', jacket: '#141c33', shirt: '#ffffff', tie: '#101830', pants: '#141c33', shoes: '#0d0d0d' },
     special: { name: 'Destello', color: '#5ad1ff', core: '#ffffff', speed: 5.0, dmg: 10 },
-    alter: { name: 'GEMELOS MURGIA', twin: 'victor' },
+    alter: { name: 'LOS MURGUIA', twin: 'victor' },
     super: 'murgia', superName: 'MIRADA ACERO AZUL', aura: '#3da5ff',
   },
   {
-    id: 'victor', name: 'VÍCTOR', face: 'victor', faceLaugh: 'victor_laugh', desc: 'La otra mitad Murgia',
+    id: 'victor', name: 'VÍCTOR', face: 'victor', faceLaugh: 'victor_laugh', desc: 'La otra mitad Murguia',
     stats: { speed: 1.05, power: 1.05, jump: 1.0, health: 102 },
     build: { w: 1.04, h: 1.02 }, tie: 'long',
     colors: { skin: '#dba582', jacket: '#2343a8', shirt: '#dfe8f5', tie: '#9a1b1b', pants: '#2343a8', shoes: '#1a120c' },
     special: { name: 'Destello', color: '#5ad1ff', core: '#ffffff', speed: 4.8, dmg: 10 },
-    alter: { name: 'GEMELOS MURGIA', twin: 'alex' },
+    alter: { name: 'LOS MURGUIA', twin: 'alex' },
     super: 'murgia', superName: 'MIRADA ACERO AZUL', aura: '#3da5ff',
   },
   {
-    id: 'marc', name: 'MARC', face: 'marc', faceLaugh: 'marc_laugh', desc: 'Sonrisa peligrosa. Esconde a Cuéllar',
+    id: 'marc', name: 'MARC', face: 'marc', faceLaugh: 'marc_laugh', desc: 'Sonrisa peligrosa. Esconde a Cuella',
     stats: { speed: 1.0, power: 1.08, jump: 1.0, health: 104 },
     build: { w: 1.05, h: 1.03 }, tie: 'long',
     colors: { skin: '#e2ae8a', jacket: '#1a2140', shirt: '#f2c6d6', tie: '#1a2140', pants: '#1a2140', shoes: '#111111' },
     special: { name: 'Gemelo rojo', color: '#ff4060', core: '#ffe0e6', speed: 4.4, dmg: 11 },
-    alter: { name: 'CUÉLLAR', colors: { jacket: '#5a3a1e', pants: '#3a2614', tie: '#d9a400' } },
+    alter: { name: 'CUELLA', colors: { jacket: '#5a3a1e', pants: '#3a2614', tie: '#d9a400' } },
     super: 'castor', superName: 'ATAQUE CASTOR', aura: '#c07a2a',
   },
   {
@@ -78,7 +78,7 @@ const CHARACTERS = [
     build: { w: 0.94, h: 1.04 }, tie: 'long',
     colors: { skin: '#e0b090', jacket: '#22305e', shirt: '#e0e6f0', tie: '#c41e2a', pants: '#22305e', shoes: '#0d0d0d' },
     special: { name: 'Balazo', color: '#ffe066', core: '#ffffff', speed: 6.0, dmg: 9 },
-    super: 'metralletas', superName: 'METRALLETAS', aura: '#ffcc00',
+    super: 'metralletas', superName: 'ATAQUE METRALLETA', aura: '#ffcc00',
   },
   {
     id: 'david', name: 'DAVID', face: 'david', faceLaugh: 'david_laugh', faceAlt: 'david_alt', desc: 'Chulería en traje gris',
@@ -94,7 +94,7 @@ const CHARACTERS = [
     build: { w: 1.02, h: 1.08 }, tie: 'long',
     colors: { skin: '#e6b594', jacket: '#2a4fb0', shirt: '#ffffff', tie: '#9ec3e6', pants: '#2a4fb0', shoes: '#111111' },
     special: { name: 'Chapa', color: '#e0c060', core: '#fff6d0', speed: 4.0, dmg: 12 },
-    super: 'birras', superName: 'LLUVIA DE BIRRAS', aura: '#ffb000',
+    super: 'birras', superName: 'ATAQUE BIRRA', aura: '#ffb000',
   },
   {
     id: 'elias', name: 'ELÍAS', face: 'elias', faceAlt: 'elias_alt', desc: 'Gafas de sol y siempre un piti',
@@ -102,7 +102,7 @@ const CHARACTERS = [
     build: { w: 0.95, h: 1.04 }, tie: 'long',
     colors: { skin: '#c99470', jacket: '#18213d', shirt: '#ffffff', tie: '#1f5fe0', pants: '#18213d', shoes: '#6a3a1a' },
     special: { name: 'Calada', color: '#cfcfcf', core: '#ffffff', speed: 4.0, dmg: 10 },
-    super: 'cigarro', superName: 'EL ÚLTIMO PITI', aura: '#bdbdbd',
+    super: 'cigarro', superName: 'ATAQUE PITI', aura: '#bdbdbd',
   },
   {
     id: 'oscar', name: 'ÓSCAR', face: 'oscar', faceLaugh: 'oscar_laugh', desc: 'Camisa roja y energía infinita',
@@ -146,7 +146,7 @@ const SIGNATURES = {
   gala:    { name: 'Pirueta', startup: 7, recovery: 13, reach: 26, step: 9, lift: 51, arc: -11, dmg: 9, push: 3.8 },
   nacho:   { name: 'Barbazo',       startup: 9,  recovery: 16, reach: 25, step: 7,  lift: 56, arc: 12,  dmg: 10, push: 4.2 },
   javi:    { name: 'El portazo',    startup: 11, recovery: 18, reach: 30, step: 3,  lift: 46, arc: -13, dmg: 11, push: 5.6 },
-  alex:    { name: 'Rayo Murgia',   startup: 6,  recovery: 11, reach: 27, step: 6,  lift: 49, arc: 2,   dmg: 7,  push: 2.4 },
+  alex:    { name: 'Rayo Murguia',   startup: 6,  recovery: 11, reach: 27, step: 6,  lift: 49, arc: 2,   dmg: 7,  push: 2.4 },
   victor:  { name: 'Gancho azul',   startup: 8,  recovery: 15, reach: 22, step: 8,  lift: 61, arc: 19,  dmg: 10, push: 3.2 },
   marc:    { name: 'Tala troncos',  startup: 10, recovery: 19, reach: 23, step: 4,  lift: 38, arc: -18, dmg: 9,  push: 3.0, knockdown: true },
   laio:    { name: 'Visto y no visto', startup: 5, recovery: 10, reach: 20, step: 9, lift: 47, arc: 0, dmg: 6, push: 2.0 },
@@ -233,7 +233,7 @@ while (STAGES.length < 20) STAGES.push({ id: 'tbd' + STAGES.length, name: '???',
 // shades = gafas de sol (no parpadea) · glasses = gafas normales · noJaw = no abre la boca (puro)
 const FACE_RIG = {
   mateo: { eyes: [[0.402, 0.46], [0.6, 0.46]], mouth: [0.5, 0.66], mw: 0.17, chin: [0.5, 0.773], top: 0.03, skin: '#db9f77' },
-  gala: { eyes: [[0.407, 0.46], [0.617, 0.46]], mouth: [0.488, 0.655], mw: 0.18, chin: [0.45, 0.766], top: 0.085, skin: '#d48769' },
+  gala: { eyes: [[0.365, 0.46], [0.553, 0.46]], mouth: [0.46, 0.632], mw: 0.198, chin: [0.442, 0.765], top: 0.064, skin: '#e5a892' },
   nacho:       { eyes: [[0.384, 0.46], [0.588, 0.46]], mouth: [0.482, 0.636], mw: 0.139, chin: [0.487, 0.833], top: 0.141, skin: '#b05f64', shades: 1 },
   nacho2:      { eyes: [[0.517, 0.46], [0.68, 0.46]], mouth: [0.528, 0.677], mw: 0.125, chin: [0.532, 0.855], top: 0.176, skin: '#ab6058', noJaw: 1 },
   nacho_alt:   { eyes: [[0.578, 0.46], [0.685, 0.46]], mouth: [0.551, 0.611], mw: 0.087, chin: [0.481, 0.737], top: 0, skin: '#ae5f4d', shades: 1 },

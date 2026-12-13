@@ -217,3 +217,12 @@ De pie, mantén la dirección hacia el rival y pulsa **P en móvil, J o Z en tec
 - Con cuatro puntos de racha, ★ o L activa el súper. Ambos hacen un único impacto del 80 % de la vida máxima rival, redondeado al entero más próximo, sin multiplicadores de fuerza. Si al rival le queda menos, hay K.O. Se conserva la invulnerabilidad al levantarse.
 - Cuando participa uno de los dos peques, Nacho usa Onda Naranja y Javi Fiesta Sorpresa. En los demás combates se conservan sus secretos habituales.
 - Pruebas locales con 220 combates y 0 errores. En Edge se comprobaron 104 casos de daño por resolución (ambos poderes, 13 rivales, ambos lados y dos niveles de vida) a 660×300, 812×375 y 1280×720. Se verificaron también los retratos sin conexión, el teclado y el táctil simulado. Falta medir el rendimiento en teléfonos reales.
+
+## 21. v0.15.0 — Gala y los ataques secretos
+
+- Nuevo recorte de Gala a partir de su foto frontal. La restauración con IA reconstruye detalles del rostro y del pelo. Se ajustan los ojos, la boca y la posición de la barbilla. El original privado no cambia.
+- El selector y el medidor de racha completo muestran el nombre del súper. Los proyectiles normales siguen disponibles antes de la transformación.
+- Alex y Víctor aparecen juntos como Los Murguia. El gemelo se separa y se eleva durante Mirada Acero Azul. Los rayos siguen la posición de sus ojos.
+- Marc se transforma en Cuella y lanza Ataque Castor. Laio tiene Ataque Metralleta, Elías Ataque Piti, Eduardo Ataque Birra y Nacho mantiene Ataque Pene censurado. En combates con Mateo o Gala, Nacho conserva Onda Naranja y Javi Fiesta Sorpresa.
+- Súper Grito y Súper Abrazo conservan el 80 % de daño. Los demás ataques mantienen su funcionamiento.
+- Pruebas locales con 220 combates y 0 errores. Los 13 súper se ejecutaron en Edge a 660×300, 812×375 y 1280×720. En cada tamaño se comprobaron 104 casos de daño de los peques y la carga sin conexión. No se probó en teléfono físico.

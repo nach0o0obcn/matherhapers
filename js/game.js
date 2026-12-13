@@ -122,7 +122,7 @@ const Game = {
     f.powered = true; f.powerTimer = GAME.POWER_TIME; f.meter = GAME.METER_MAX;
     const d = f.def;
     let text;
-    if (d.alter && d.alter.twin) text = '¡APARECEN LOS GEMELOS MURGIA!';
+    if (d.alter && d.alter.twin) text = '¡APARECEN ' + d.alter.name + '!';
     else if (d.alter) text = `¡${d.name} SE CONVIERTE EN ${d.alter.name}!`;
     else text = `¡${d.name} MODO SÚPER!`;
     this.cine = { type: 'transform', f, t: 0, dur: 90, text };
